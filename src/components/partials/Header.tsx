@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getCartCount } from "@/lib/cart";
+import { openCartDrawer } from "@/lib/cartDrawer";
 import { API_URL, getAllProducts, Product } from "@/lib/api";
 import { useCustomization } from "@/lib/CustomizationContext";
 import { useAuth } from "@/lib/useAuth";
@@ -112,7 +113,7 @@ export default function Header() {
             value={language}
             onChange={(e) => setLanguage(e.target.value as any)}
             aria-label="Select language"
-            className="bg-black/25 text-white rounded px-2 py-0.5 text-[10.5px] font-bold border border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer hover:bg-black/40 transition-colors"
+            className="min-h-11 md:min-h-0 bg-black/25 text-white rounded px-2 py-0.5 text-[13px] md:text-[11px] font-bold border border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer hover:bg-black/40 transition-colors"
           >
             <option value="English" className="text-black">English</option>
             <option value="Hindi" className="text-black">हिंदी (Hindi)</option>
@@ -140,7 +141,7 @@ export default function Header() {
           <div className="flex items-center justify-between h-16 sm:h-20 gap-4 sm:gap-6">
 
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 sm:gap-3 group flex-shrink min-w-0 pr-2">
+            <Link href="/" className="flex min-h-11 items-center gap-2 sm:gap-3 group flex-shrink min-w-0 pr-2">
               <img src={logoUrl || "/images/logo.png"} alt={shopName} className="h-10 sm:h-12 w-auto object-contain flex-shrink-0" />
               <div className="leading-tight min-w-0">
                 <div className="site-logo-name font-bold text-sm sm:text-lg tracking-tight truncate">
@@ -260,7 +261,7 @@ export default function Header() {
               {/* Mobile Search Toggle Icon */}
               <button
                 onClick={() => setMobileSearchOpen(!mobileSearchOpen)}
-                className="icon-action lg:hidden p-2 transition-colors"
+                className="icon-action lg:hidden p-3 transition-colors"
                 aria-label="Search"
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -271,8 +272,15 @@ export default function Header() {
               {/* Cart */}
               <Link
                 href="/cart"
-                className="icon-action relative p-2 transition-colors"
-                aria-label="View cart"
+                onClick={(e) => {
+                  // Plain clicks open the slide-out cart; modified clicks
+                  // (new tab) and the /cart page itself keep the link.
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0 || window.location.pathname === "/cart") return;
+                  e.preventDefault();
+                  openCartDrawer();
+                }}
+                className="icon-action relative p-2.5 transition-colors"
+                aria-label={`Open cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -304,6 +312,7 @@ export default function Header() {
                 <Link
                   href="/login"
                   className="btn-primary btn-sm rounded-lg hidden md:inline-flex items-center gap-1.5"
+                  style={{ minHeight: 44 }}
                 >
                   Sign In
                 </Link>
@@ -312,7 +321,7 @@ export default function Header() {
               {/* Mobile hamburger */}
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
-                className="icon-action md:hidden p-2 transition-colors"
+                className="icon-action md:hidden p-2.5 transition-colors"
                 aria-label="Toggle menu"
               >
                 {menuOpen ? (

@@ -12,8 +12,8 @@
   /* ── Primary Brand Colors ───────────────────────────────────── */
   --primary-brown:    #5D310E;
   --secondary-brown:  #AE6837;
-  --premium-gold:     #C28B36;
-  --organic-green:    #5E7D32;
+  --premium-gold:     #D29A1E;  /* turmeric / millet gold */
+  --organic-green:    #3F6B3A;  /* curry leaf */
 
   /* Legacy re-mapped brand aliases */
   --espresso:         #5D310E;
@@ -22,7 +22,7 @@
   --walnut-dark:      #915528;
   --terracotta:       #C76A3C;
   --terracotta-dark:  #8D5A3A;
-  --sage:             #5E7D32;
+  --sage:             #3F6B3A;
   --sage-dark:        #3C521F;
   --charcoal:         #2D2D2D;
 
@@ -51,20 +51,32 @@
   --green-900:  #1D2810;
 
   /* ── Cream & Background Colors ──────────────────────────────── */
-  --bg-main:    #FFFDF8;
-  --bg-cream:   #FAF6EE;
-  --bg-card:    #FFFFFF;
-  --bg-alt:     #F7F2EA;
-  --bg-beige:   #EFE4D5;
+  /* Unbleached-grain parchment family. --flour is the lightest surface
+     (cards, inputs); --parchment is the page; --parchment-deep sits behind
+     contrast panels. Text tokens below are all >=4.5:1 on every one of these. */
+  --flour:          #FBF8F1;
+  --parchment-light:#F6F0E2;
+  --parchment:      #EFE6D2;
+  --parchment-deep: #E4D7BC;
+  --ragi:           #3A2216;  /* roasted finger-millet brown: dark panels, headings */
+  --turmeric:       #D9A21B;  /* fills, and text on --ragi only (1.9:1 on parchment) */
+  --turmeric-ink:   #7E5A0B;  /* turmeric tone that is safe as text on light */
+  --curry-leaf:     #3F6B3A;
 
-  --bg:         #FFFDF8;
-  --bg-warm:    #FAF6EE;
-  --surface:    #FFFFFF;
-  --surface-2:  #FAF6EE;
-  --surface-3:  #F7F2EA;
-  --surface-4:  #EFE4D5;
-  --ivory:      #FFFDF8;
-  --linen:      #FAF6EE;
+  --bg-main:    #EFE6D2;
+  --bg-cream:   #F6F0E2;
+  --bg-card:    #FBF8F1;
+  --bg-alt:     #F6F0E2;
+  --bg-beige:   #E4D7BC;
+
+  --bg:         #EFE6D2;
+  --bg-warm:    #F6F0E2;
+  --surface:    #FBF8F1;
+  --surface-2:  #F6F0E2;
+  --surface-3:  #EFE6D2;
+  --surface-4:  #E4D7BC;
+  --ivory:      #FBF8F1;
+  --linen:      #F6F0E2;
   --warm-white: #FFFFFF;
 
   /* ── Neutral Colors ─────────────────────────────────────────── */
@@ -76,24 +88,24 @@
   --neutral-darkgray:   #4A4A4A;
   --neutral-charcoal:   #2D2D2D;
 
-  --border:             #D9D9D9;
-  --border-light:       #F3F4F6;
-  --border-medium:      #D9D9D9;
-  --border-dark:        #8A8A8A;
+  --border:             #DACCB0;
+  --border-light:       #E9DFCB;
+  --border-medium:      #DACCB0;
+  --border-dark:        #9C8668;
 
   /* ── Text Colors ────────────────────────────────────────────── */
-  --text-heading-primary:   #2B1A0E;
+  --text-heading-primary:   #3A2216;
   --text-heading-secondary: #5D310E;
-  --text-body:              #444444;
-  --text-muted-custom:      #6F6F6F;
-  --text-light-custom:      #8A8A8A;
+  --text-body:              #3E2E22;
+  --text-muted-custom:      #6A5644;
+  --text-light-custom:      #74604E;
   --text-white:             #FFFFFF;
 
-  --text:             #444444;
-  --text-primary:     #2B1A0E;
+  --text:             #3E2E22;
+  --text-primary:     #3A2216;
   --text-secondary:   #5D310E;
-  --text-muted:       #6F6F6F;
-  --text-light:       #8A8A8A;
+  --text-muted:       #6A5644;
+  --text-light:       #74604E;
 
   /* ── Accent Colors ──────────────────────────────────────────── */
   --accent-terracotta: #C76A3C;
@@ -472,8 +484,12 @@ html[data-theme="dark"] {
   --color-border-dark:      var(--border-dark);
 
   /* Typography */
-  --font-sans: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  /* Faces come from next/font in app/layout.tsx (--face-*). Young Serif is a
+     single-weight display serif, so bold utilities must not fake-embolden it
+     (font-synthesis: none on html below). Mukta is the humanist sans for
+     specs, pricing and UI. */
+  --font-sans: var(--face-body), "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--face-display), "Young Serif", Georgia, Cambria, serif;
 
   /* Font Sizes */
   --text-xs:    var(--font-size-xs);
@@ -605,6 +621,7 @@ html[data-theme="dark"] {
 }
 
 html {
+  font-synthesis: none;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -660,8 +677,8 @@ body {
   font-size: clamp(2.75rem, 5vw + 1rem, 5.5rem);
 }
 .display-heading em {
-  font-style: italic;
-  color: var(--color-terracotta, var(--terracotta));
+  font-style: normal;
+  color: inherit;
 }
 
 /* Layered so a paragraph's own Tailwind color utility (text-[#...], text-white,
@@ -1605,11 +1622,12 @@ a:hover {
 .section-label {
   display: inline-block;
   font-family: var(--font-sans);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-extrabold);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-widest);
-  color: var(--terracotta);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  /* Sentence-case, untracked: a quiet lead-in, not a shouted eyebrow. */
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--curry-leaf);
   margin-bottom: var(--space-3);
 }
 
@@ -1686,7 +1704,7 @@ a:hover {
   overflow-wrap: break-word;
   word-break: break-word;
 }
-.product-card-price { color: var(--color-espresso); font-family: var(--font-serif); font-variant-numeric: tabular-nums; }
+.product-card-price { color: var(--color-espresso); font-family: var(--font-sans); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
 /* Footer always at the bottom regardless of description length */
 .product-card-footer { border-top: 1px solid var(--color-border); margin-top: auto; padding-top: 0.75rem; }
 .quantity-control { background: var(--surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-espresso); }
@@ -1705,28 +1723,42 @@ a:hover {
 .hero-slide { background: var(--color-espresso); }
 .hero-stat { background: color-mix(in srgb, var(--color-ivory) 20%, transparent); border: 1px solid color-mix(in srgb, var(--color-ivory) 35%, transparent); color: var(--color-ivory); border-radius: var(--radius-lg); }
 .hero-swiper .swiper-pagination-bullet { background: var(--color-linen); opacity: .6; width: 10px; height: 10px; }
-.hero-swiper .swiper-pagination-bullet-active { opacity: 1; background: var(--color-terracotta); width: 30px; border-radius: var(--radius-sm); transition: all var(--duration-medium) var(--ease-default); }
+.hero-swiper .swiper-pagination-bullet-active { opacity: 1; background: var(--turmeric); width: 30px; border-radius: var(--radius-sm); transition: all var(--duration-medium) var(--ease-default); }
 
 /* Staggered entrance for each text element on the active slide, keyed by
    role (not nth-child) since badge/description/stats are conditionally
    rendered per-slide and would shift sibling position otherwise. */
+/* 400ms ease-out per element, 80ms apart: the headline lands first and
+   the value proposition follows while the eye is still on it. */
 .hero-swiper .swiper-slide-active .hero-reveal {
-  animation: heroTextReveal .7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: heroTextReveal .4s cubic-bezier(0.25, 1, 0.5, 1) both;
 }
-.hero-swiper .swiper-slide-active .hero-reveal-badge { animation-delay: .05s; }
-.hero-swiper .swiper-slide-active .hero-reveal-title { animation-delay: .2s; }
-.hero-swiper .swiper-slide-active .hero-reveal-subtitle { animation-delay: .35s; }
-.hero-swiper .swiper-slide-active .hero-reveal-desc { animation-delay: .5s; }
-.hero-swiper .swiper-slide-active .hero-reveal-stats { animation-delay: .6s; }
-.hero-swiper .swiper-slide-active .hero-reveal-cta { animation-delay: .7s; }
-.hero-swiper .swiper-slide-active .hero-reveal-product { animation-delay: .3s; }
+.hero-swiper .swiper-slide-active .hero-reveal-badge { animation-delay: .04s; }
+.hero-swiper .swiper-slide-active .hero-reveal-title { animation-delay: .12s; }
+.hero-swiper .swiper-slide-active .hero-reveal-subtitle { animation-delay: .2s; }
+.hero-swiper .swiper-slide-active .hero-reveal-desc { animation-delay: .28s; }
+.hero-swiper .swiper-slide-active .hero-reveal-stats { animation-delay: .36s; }
+.hero-swiper .swiper-slide-active .hero-reveal-cta { animation-delay: .36s; }
+.hero-swiper .swiper-slide-active .hero-reveal-product { animation: heroStackReveal .6s cubic-bezier(0.25, 1, 0.5, 1) .16s both; }
 @keyframes heroTextReveal {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes heroStackReveal {
+  from { opacity: 0; transform: translateY(24px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+/* Idle drift for the hero product group: 6px over 7s, barely perceptible. */
+.hero-float { animation: heroFloat 7s ease-in-out infinite alternate; }
+@keyframes heroFloat {
+  from { transform: translateY(-3px); }
+  to { transform: translateY(3px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-swiper .swiper-slide-active .hero-slide-image,
-  .hero-swiper .swiper-slide-active .hero-reveal {
+  .hero-swiper .swiper-slide-active .hero-reveal,
+  .hero-swiper .swiper-slide-active .hero-reveal-product,
+  .hero-float {
     animation: none;
   }
 }
@@ -1869,4 +1901,91 @@ body {
 :root {
   --background: var(--bg);
   --foreground: var(--text);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Paper grain. One fixed, non-interactive layer of SVG fractal
+   noise over the whole page, multiplied so it darkens parchment
+   slightly and disappears on dark panels. It never moves, so it is
+   painted once and composited; nothing animates it.
+   ───────────────────────────────────────────────────────────── */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .13 0 0 0 0 .08 0 0 0 1.1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+html.dark body::after,
+html[data-theme="dark"] body::after { display: none; }
+@media print { body::after { display: none; } }
+
+/* Line-art icons (clean-label badges, ingredient specimens) draw with
+   currentColor at a hairline weight that scales with the icon. */
+.line-art {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Prices and counters line up in columns. */
+.tabular { font-variant-numeric: tabular-nums lining-nums; }
+
+/* Hero badge sits on the dark slide colour: turmeric on ragi, not brown on brown. */
+.hero-swiper .badge {
+  background: transparent;
+  color: var(--turmeric);
+  border-color: color-mix(in srgb, var(--turmeric) 45%, transparent);
+  letter-spacing: 0.04em;
+  width: fit-content;
+}
+
+/* Text links that should look like links. Unlayered on purpose: the global
+   `a { text-decoration: none }` above is unlayered too, so Tailwind's
+   layered `underline` utility can't override it. */
+.link-underline {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.link-underline:hover { text-decoration-thickness: 2px; }
+
+/* Phones: the slider arrows sat on top of the slide copy. Swipe and the
+   "1 / 2" pager remain, so the arrows only show from md up. */
+@media (max-width: 767px) {
+  .hero-swiper .swiper-button-prev,
+  .hero-swiper .swiper-button-next { display: none; }
+}
+
+/* Fixed clarity hero: same 400ms ease-out reveal as the slider, staggered
+   by inline animation-delay. */
+.clarity-hero .hero-reveal { animation: heroTextReveal .4s cubic-bezier(0.25, 1, 0.5, 1) both; }
+.clarity-hero .hero-reveal-product { animation: heroStackReveal .6s cubic-bezier(0.25, 1, 0.5, 1) .16s both; }
+@media (prefers-reduced-motion: reduce) {
+  .clarity-hero .hero-reveal,
+  .clarity-hero .hero-reveal-product { animation: none; }
+}
+
+/* Slide-out cart: the dialog itself is a transparent full-height frame on
+   the right; the panel inside slides. */
+dialog.cart-drawer { border: 0; overflow: hidden; }
+dialog.cart-drawer::backdrop { backdrop-filter: blur(2px); }
+
+/* Grow a small control's touch target to at least 44×44 around its centre
+   without changing layout (text links, breadcrumbs, compact buttons). */
+.hit-44 { position: relative; }
+.hit-44::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }

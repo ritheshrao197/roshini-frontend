@@ -41,7 +41,7 @@ export default function WishlistPage() {
   return (
     <div className="bg-white p-6 md:p-8 rounded-2xl border" style={{ borderColor: "#E8D5BC" }}>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold text-[#6B3E26]" style={{ fontFamily: "'Merriweather', serif" }}>
+        <h2 className="text-2xl font-bold text-[#6B3E26]" style={{ fontFamily: "var(--font-serif)" }}>
           My Wishlist ❤️
         </h2>
         {wishlistItems.length > 0 && (

@@ -143,7 +143,7 @@ export default function LoginPage() {
         <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, #F5E9DA 1px, transparent 0)", backgroundSize: "32px 32px" }} />
         <div className="relative text-center space-y-6 max-w-sm">
           <div className="text-7xl">🌿</div>
-          <h2 className="text-3xl font-bold" style={{ fontFamily: "'Merriweather', serif", color: "#F5E9DA" }}>
+          <h2 className="text-3xl font-bold" style={{ fontFamily: "var(--font-serif)", color: "#F5E9DA" }}>
             Welcome Back!<br />Good to See You.
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: "#ede0cc" }}>

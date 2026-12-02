@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
         <div className="absolute inset-0 opacity-5" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, #F5E9DA 1px, transparent 0)", backgroundSize: "32px 32px" }} />
         <div className="relative text-center space-y-6 max-w-sm">
           <div className="text-7xl">🌿</div>
-          <h2 className="text-3xl font-bold" style={{ fontFamily: "'Merriweather', serif", color: "#F5E9DA" }}>
+          <h2 className="text-3xl font-bold" style={{ fontFamily: "var(--font-serif)", color: "#F5E9DA" }}>
             Recover Your<br />Password.
           </h2>
           <p className="text-sm leading-relaxed" style={{ color: "#ede0cc" }}>
@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
             <Link href="/" className="inline-flex items-center gap-2 justify-center">
               <div className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xl" style={{ background: "#6B3E26", color: "#F5E9DA" }}>R</div>
               <div className="text-left">
-                <div className="font-bold text-lg leading-none" style={{ fontFamily: "'Merriweather', serif", color: "#6B3E26" }}>Roshini's</div>
+                <div className="font-bold text-lg leading-none" style={{ fontFamily: "var(--font-serif)", color: "#6B3E26" }}>Roshini's</div>
                 <div className="text-[10px] tracking-widest uppercase leading-none" style={{ color: "#7A5C45" }}>Home Products</div>
               </div>
             </Link>

@@ -11,8 +11,12 @@ import {
   AchievementsSection,
   TestimonialsSection,
   NewsletterSection,
-  HealthHubSection
+  HealthHubSection,
+  MixComparisonSection
 } from "@/components/home/HomeSections";
+import IngredientExplorer from "@/components/home/IngredientExplorer";
+import ClarityHero from "@/components/home/ClarityHero";
+import MixSwitcher from "@/components/home/MixSwitcher";
 
 export const revalidate = 300;
 
@@ -22,6 +26,7 @@ const DEFAULT_LAYOUT = [
   { sectionId: "categories" },
   { sectionId: "featured_products" },
   { sectionId: "why_us" },
+  { sectionId: "nutrition" },
   { sectionId: "brand_story" },
   { sectionId: "achievements" },
   { sectionId: "testimonials" },
@@ -40,7 +45,13 @@ export default async function HomePage() {
       {layout.map((section, index) => {
         switch (section.sectionId) {
           case "hero":
-            return <HeroSlider key={`hero-${index}`} sliders={heroSliders} products={products} />;
+            // Fixed, three-second hero first; the admin-managed slides follow.
+            return (
+              <React.Fragment key={`hero-${index}`}>
+                <ClarityHero products={products} />
+                {heroSliders?.length ? <HeroSlider sliders={heroSliders} products={products} /> : null}
+              </React.Fragment>
+            );
           case "trust_badges":
             return <TrustBadgesSection key={`trust-${index}`} />;
           case "categories":
@@ -49,6 +60,17 @@ export default async function HomePage() {
             return <FeaturedProductsSection key={`products-${index}`} products={products} />;
           case "why_us":
             return <WhyUsSection key={`whyus-${index}`} />;
+          // "nutrition" is a legacy section id still present in the live
+          // section list (after "why_us"); it now hosts the ingredient
+          // explorer and the mix comparison.
+          case "nutrition":
+            return (
+              <React.Fragment key={`nutrition-${index}`}>
+                <MixSwitcher products={products} />
+                <IngredientExplorer products={products} />
+                <MixComparisonSection products={products} />
+              </React.Fragment>
+            );
           case "brand_story":
             return <BrandStorySection key={`brand-${index}`} />;
           case "achievements":

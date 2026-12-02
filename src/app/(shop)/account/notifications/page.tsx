@@ -89,7 +89,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="bg-white p-6 md:p-8 rounded-2xl border" style={{ borderColor: "#E8D5BC" }}>
-      <h2 className="text-2xl font-bold text-[#6B3E26] mb-2" style={{ fontFamily: "'Merriweather', serif" }}>
+      <h2 className="text-2xl font-bold text-[#6B3E26] mb-2" style={{ fontFamily: "var(--font-serif)" }}>
         Notification Settings 🔔
       </h2>
       <p className="text-gray-500 text-xs mb-6">Choose how and when you would like to be notified about your orders and store updates.</p>

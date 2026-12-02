@@ -58,7 +58,7 @@ export default function SecurityPage() {
 
   return (
     <div className="bg-white p-6 md:p-8 rounded-2xl border" style={{ borderColor: "#E8D5BC" }}>
-      <h2 className="text-2xl font-bold text-[#6B3E26] mb-2" style={{ fontFamily: "'Merriweather', serif" }}>
+      <h2 className="text-2xl font-bold text-[#6B3E26] mb-2" style={{ fontFamily: "var(--font-serif)" }}>
         Security Settings
       </h2>
       <p className="text-gray-500 mb-8 text-sm">Update your password and secure your account.</p>

@@ -60,7 +60,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           <span className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: "#ede0cc" }}>
             {activeCategory ? `Category · ${activeCategory.cName}` : "All Products"}
           </span>
-          <h1 className="text-3xl md:text-5xl font-bold mt-2" style={{ fontFamily: "'Merriweather', serif", color: "#F5E9DA" }}>
+          <h1 className="text-3xl md:text-5xl font-bold mt-2" style={{ fontFamily: "var(--font-serif)", color: "#F5E9DA" }}>
             {activeCategory ? activeCategory.cName : "Shop All Products"}
           </h1>
           {activeCategory && activeCategory.cDescription && (
@@ -132,7 +132,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             {filteredProducts.length === 0 ? (
               <div className="text-center py-20 border-2 border-dashed rounded-3xl" style={{ borderColor: "#E8D5BC", background: "#FDF6EC" }}>
                 <div className="text-5xl mb-4">🌾</div>
-                <h3 className="text-lg font-bold" style={{ fontFamily: "'Merriweather', serif", color: "#6B3E26" }}>
+                <h3 className="text-lg font-bold" style={{ fontFamily: "var(--font-serif)", color: "#6B3E26" }}>
                   No Products Found
                 </h3>
                 <p className="text-sm mt-2 mb-6" style={{ color: "#7A5C45" }}>
@@ -142,15 +142,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                {filteredProducts.flatMap((p) =>
-                  p.pVariants && p.pVariants.length > 0
-                    ? p.pVariants.map((v) => (
-                        <ProductCard key={`${p._id}-${v._id || v.weight}`} product={p} variant={v} />
-                      ))
-                    : (
-                        <ProductCard key={p._id} product={p} />
-                      )
-                )}
+                {/* One card per product; pack sizes are picked on the card. */}
+                {filteredProducts.map((p) => (
+                  <ProductCard key={p._id} product={p} />
+                ))}
               </div>
             )}
           </div>

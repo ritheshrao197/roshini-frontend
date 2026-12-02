@@ -67,6 +67,7 @@ export default function NewsletterForm() {
         required
         suppressHydrationWarning
         className="input flex-1 rounded-xl"
+            style={{ minHeight: 48, fontSize: 16 }}
         autoComplete="email"
       />
       <button

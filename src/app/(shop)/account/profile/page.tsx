@@ -129,7 +129,7 @@ export default function ProfilePage() {
 
   return (
     <div className="bg-white p-6 md:p-8 rounded-2xl border" style={{ borderColor: "#E8D5BC" }}>
-      <h2 className="text-2xl font-bold text-[#6B3E26] mb-6" style={{ fontFamily: "'Merriweather', serif" }}>
+      <h2 className="text-2xl font-bold text-[#6B3E26] mb-6" style={{ fontFamily: "var(--font-serif)" }}>
         Personal Information
       </h2>
 

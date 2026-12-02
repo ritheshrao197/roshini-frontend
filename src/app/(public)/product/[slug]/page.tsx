@@ -127,9 +127,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
       {/* Breadcrumb */}
       <div className="px-4 sm:px-6 py-3 border-b" style={{ borderColor: "#E8D5BC", background: "#FDF6EC" }}>
         <div className="max-w-7xl mx-auto flex items-center gap-2 text-xs" style={{ color: "#7A5C45" }}>
-          <Link href="/" className="hover:text-[#6B3E26] transition-colors">Home</Link>
+          <Link href="/" className="hit-44 hover:text-[#6B3E26] transition-colors">Home</Link>
           <span>›</span>
-          <Link href="/shop" className="hover:text-[#6B3E26] transition-colors">Shop</Link>
+          <Link href="/shop" className="hit-44 hover:text-[#6B3E26] transition-colors">Shop</Link>
           <span>›</span>
           <span style={{ color: "#6B3E26", fontWeight: 600 }}>{product.pName}</span>
         </div>
@@ -166,14 +166,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
         {/* Nutritional Info */}
         {product.nutritionalInfo && (
           <div className="rounded-3xl p-8 mb-12" style={{ background: "#FDF6EC", border: "1.5px solid #E8D5BC" }}>
-            <h3 className="text-2xl font-bold mb-5" style={{ fontFamily: "'Merriweather', serif", color: "#6B3E26" }}>
+            <h3 className="text-2xl font-bold mb-5" style={{ fontFamily: "var(--font-serif)", color: "#6B3E26" }}>
               Nutritional Insights
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {Object.entries(product.nutritionalInfo).map(([key, val]) => (
                 <div key={key} className="text-center p-4 rounded-2xl" style={{ background: "#FFFDF9", border: "1px solid #E8D5BC" }}>
                   <span className="block text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: "#7A5C45" }}>{key}</span>
-                  <span className="block text-xl font-bold" style={{ fontFamily: "'Merriweather', serif", color: "#6B3E26" }}>{String(val)}</span>
+                  <span className="block text-xl font-bold" style={{ fontFamily: "var(--font-serif)", color: "#6B3E26" }}>{String(val)}</span>
                 </div>
               ))}
             </div>
@@ -187,11 +187,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
         {relatedProducts.length > 0 && (
           <div style={{ borderTop: "1.5px solid #E8D5BC" }} className="pt-12 space-y-6">
             <div className="flex items-end justify-between">
-              <h3 className="text-2xl font-bold" style={{ fontFamily: "'Merriweather', serif", color: "#6B3E26" }}>
+              <h3 className="text-2xl font-bold" style={{ fontFamily: "var(--font-serif)", color: "#6B3E26" }}>
                 You May Also Like
               </h3>
-              <Link href="/shop" className="text-sm font-semibold hover:underline" style={{ color: "#6B3E26" }}>
-                View All →
+              <Link href="/shop" className="hit-44 text-sm font-semibold hover:underline" style={{ color: "#6B3E26" }}>
+                View all
               </Link>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

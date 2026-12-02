@@ -16,7 +16,7 @@ function PaymentFailureContent() {
           R
         </div>
         <div className="leading-none text-left">
-          <div className="font-bold text-[#6B3E26] text-base tracking-tight" style={{ fontFamily: "'Merriweather', serif" }}>
+          <div className="font-bold text-[#6B3E26] text-base tracking-tight" style={{ fontFamily: "var(--font-serif)" }}>
             Roshini's
           </div>
           <div className="text-[10px] text-[#7A5C45] font-medium tracking-widest uppercase">

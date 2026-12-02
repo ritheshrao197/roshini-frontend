@@ -11,6 +11,19 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { BACKEND_URL, Product, trackSliderAnalytics } from "@/lib/api";
 import MagneticButton from "@/components/common/MagneticButton";
+import HeroProductStack, { type StackItem } from "@/components/home/HeroProductStack";
+
+type ImageSource = Pick<Product, "image" | "images" | "pImages">;
+
+function productImage(p: ImageSource | null | undefined): string | null {
+  const raw = p?.image?.secureUrl || p?.images?.[0]?.secureUrl || p?.pImages?.[0] || null;
+  if (!raw) return null;
+  return raw.startsWith("http") ? raw : `${BACKEND_URL}/uploads/products/${encodeURIComponent(raw)}`;
+}
+
+// The hero's own range, in the order they should appear behind a slide's
+// featured product. Anything not in the catalog is simply skipped.
+const HERO_RANGE = [/nutrimix/i, /glyco/i, /choco/i, /ragi/i];
 
 export default function HeroSlider({ sliders, products }: { sliders: any[]; products?: Product[] }) {
   const [variant, setVariant] = useState<"A" | "B">("A");
@@ -62,6 +75,14 @@ export default function HeroSlider({ sliders, products }: { sliders: any[]; prod
       window.removeEventListener("mouseleave", handleLeave);
     };
   }, [sliders]);
+
+  // Up to two other hero-range products to fan out behind a slide's own card.
+  const companionsFor = (excludeId?: string): StackItem[] =>
+    HERO_RANGE.map((re) => products?.find((p) => re.test(p.pName) && p._id !== excludeId))
+      .filter((p, i, arr): p is Product => !!p && arr.findIndex((q) => q?._id === p._id) === i)
+      .map((p) => ({ id: p._id, image: productImage(p) }))
+      .filter((p): p is StackItem => !!p.image)
+      .slice(0, 2);
 
   if (!sliders?.length) {
     const flagship =
@@ -213,35 +234,27 @@ export default function HeroSlider({ sliders, products }: { sliders: any[]; prod
             ? "items-start text-left"
             : slide.textAlignment === "center" ? "items-center text-center mx-auto" : slide.textAlignment === "right" ? "items-end text-right ml-auto" : "items-start text-left";
           return <SwiperSlide key={slide._id}><div className="relative h-full w-full flex items-center overflow-hidden"><div className="absolute inset-0" style={{ backgroundColor: slide.backgroundColor || "#4A2618" }} /><div className={`relative z-10 max-w-7xl mx-auto px-6 sm:px-12 w-full flex flex-col ${alignment} ${hasProductCard ? "lg:flex-row lg:items-center lg:justify-between gap-10" : ""}`}>
-            <div className={hasProductCard ? "flex flex-col max-w-xl" : "contents"}>
+            <div className={hasProductCard ? "flex flex-col min-w-0 flex-1 max-w-xl" : "contents"}>
               {slide.badgeText && <span className="hero-reveal hero-reveal-badge badge badge-terracotta mb-4">{slide.badgeText}</span>}
-              {title && <h1 className="hero-reveal hero-reveal-title hero-title text-4xl md:text-6xl lg:text-7xl font-bold mb-4 leading-tight drop-shadow-md">{title}</h1>}
-              {subtitle && <h2 className="hero-reveal hero-reveal-subtitle hero-subtitle italic font-light text-xl md:text-3xl mb-6 drop-shadow-sm max-w-3xl">{subtitle}</h2>}
+              {title && <h2 className={`hero-reveal hero-reveal-title hero-title mb-5 leading-[1.02] ${hasProductCard ? "text-4xl md:text-6xl lg:text-[3.5rem] xl:text-[4.25rem]" : "text-4xl md:text-6xl lg:text-7xl"}`}>{title}</h2>}
+              {subtitle && <p className="hero-reveal hero-reveal-subtitle hero-subtitle font-light text-xl md:text-2xl mb-6 max-w-2xl">{subtitle}</p>}
               {description && <p className="hero-reveal hero-reveal-desc text-sm md:text-lg text-[var(--color-ivory)] mb-8 max-w-2xl leading-relaxed">{description}</p>}
               {slide.showOverlayStats && <div className="hero-reveal hero-reveal-stats flex flex-wrap gap-3 mb-8"><span className="hero-stat backdrop-blur-sm px-3 py-1.5 text-sm font-semibold">⭐ 4.84/5 Rating</span><span className="hero-stat backdrop-blur-sm px-3 py-1.5 text-sm font-semibold">🌿 30+ Ingredients</span></div>}
               <div className="hero-reveal hero-reveal-cta flex flex-wrap gap-4">{primaryBtnText && primaryBtnLink && <Link href={primaryBtnLink} onClick={() => trackSliderAnalytics(slide._id, "click")} className={variant === "B" ? "btn-primary btn-lg rounded-xl" : "btn-terracotta btn-lg rounded-xl"}>{primaryBtnText}</Link>}{slide.secondaryButtonText && slide.secondaryButtonLink && <Link href={slide.secondaryButtonLink} onClick={() => trackSliderAnalytics(slide._id, "click")} className="btn-secondary btn-lg rounded-xl">{slide.secondaryButtonText}</Link>}</div>
             </div>
-            {hasProductCard && (
-              <div className="hero-reveal hero-reveal-product hidden lg:block flex-shrink-0 w-72 xl:w-80 rounded-3xl overflow-hidden shadow-2xl" style={{ background: "var(--color-ivory)" }}>
-                {productCardImage && (
-                  <div className="relative w-full aspect-square">
-                    <img src={productCardImage} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-contain p-6" />
-                  </div>
-                )}
-                {cardProduct && (
-                  <div className="px-5 pb-5 pt-1 text-center">
-                    <p className="font-serif font-bold text-lg" style={{ color: "var(--color-espresso)" }}>{cardProduct.pName}</p>
-                    {cardProduct.pPrice != null && <p className="text-sm font-semibold mt-1" style={{ color: "var(--color-terracotta)" }}>₹{cardProduct.pPrice}</p>}
-                    <Link
-                      href={`/product/${cardProduct.slug || cardProduct._id}`}
-                      onClick={() => trackSliderAnalytics(slide._id, "click")}
-                      className="inline-block mt-3 text-xs font-bold uppercase tracking-wider underline"
-                      style={{ color: "var(--color-espresso)" }}
-                    >
-                      View Product →
-                    </Link>
-                  </div>
-                )}
+            {hasProductCard && productCardImage && (
+              <div className="hero-reveal hero-reveal-product hidden lg:block flex-shrink-0 mr-6 xl:mr-12">
+                <HeroProductStack
+                  front={{
+                    id: cardProduct?._id || slide._id,
+                    image: productCardImage,
+                    name: cardProduct?.pName,
+                    price: cardProduct?.pPrice ?? null,
+                    href: cardProduct ? `/product/${cardProduct.slug || cardProduct._id}` : undefined,
+                  }}
+                  companions={companionsFor(cardProduct?._id)}
+                  onFrontClick={() => trackSliderAnalytics(slide._id, "click")}
+                />
               </div>
             )}
           </div></div></SwiperSlide>;

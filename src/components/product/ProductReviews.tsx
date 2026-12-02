@@ -112,7 +112,7 @@ export default function ProductReviews({ product }: ProductReviewsProps) {
     <div style={{ borderTop: `1.5px solid ${border}` }} className="pt-12 mb-16 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h3 className="text-2xl font-bold mb-2" style={{ fontFamily: "'Merriweather', serif", color: brown }}>
+          <h3 className="text-2xl font-bold mb-2" style={{ fontFamily: "var(--font-serif)", color: brown }}>
             Customer Reviews
           </h3>
           {reviews.length > 0 ? (

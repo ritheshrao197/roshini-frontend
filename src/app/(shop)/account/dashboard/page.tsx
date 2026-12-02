@@ -50,7 +50,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       <div className="bg-white p-6 rounded-2xl border" style={{ borderColor: "#E8D5BC" }}>
-        <h2 className="text-2xl font-bold text-[#6B3E26] mb-2" style={{ fontFamily: "'Merriweather', serif" }}>
+        <h2 className="text-2xl font-bold text-[#6B3E26] mb-2" style={{ fontFamily: "var(--font-serif)" }}>
           Welcome back, {profile?.name || "Customer"}! 👋
         </h2>
         <p className="text-gray-600">From your account dashboard you can view your recent orders, manage your shipping and billing addresses, and edit your password and account details.</p>

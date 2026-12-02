@@ -3,40 +3,34 @@
 import React from "react";
 import Link from "next/link";
 import ProductCard from "@/components/product/ProductCard";
-import type { ProductVariant } from "@/lib/api";
+import type { Product } from "@/lib/api";
 import NewsletterForm from "@/components/home/NewsletterForm";
 import ScrollReveal from "@/components/common/ScrollReveal";
 import { useLanguage } from "@/lib/LanguageContext";
+import ScrollChoreography from "@/components/common/ScrollChoreography";
+import CleanLabelBadges from "@/components/home/CleanLabelBadges";
+import { COMPARED_MIXES, MIXES } from "@/lib/productIngredients";
+
+// Service promises: kept, but as one quiet line under the clean-label seals
+// rather than competing with them.
+const SERVICE_NOTES = [
+  "₹50 off delivery on orders above ₹500",
+  "Secure payment with PhonePe and PayU",
+  "Eco-friendly packaging",
+  "WhatsApp support, Mon–Sat 9am–7pm",
+];
 
 export function TrustBadgesSection() {
   return (
-    <section
-      className="py-6 px-4 sm:px-6 lg:px-8"
-      style={{ background: "var(--espresso)", borderBottom: "1px solid rgba(255,255,255,0.08)" }}
-    >
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {[
-            { icon: "🚚", title: "₹50 Off Delivery", sub: "Orders above ₹500" },
-            { icon: "🔒", title: "Secure Payment", sub: "PhonePe & PayU" },
-            { icon: "♻️", title: "Eco Packaging", sub: "Sustainable materials" },
-            { icon: "📞", title: "WhatsApp Support", sub: "Mon–Sat 9am–7pm" },
-          ].map((b, i, arr) => (
-            <div
-              key={b.title}
-              className="flex items-center justify-center gap-3.5 py-4 px-4 sm:px-6"
-              style={{
-                borderRight: i < arr.length - 1 ? "1px solid rgba(255,255,255,0.12)" : "none",
-              }}
-            >
-              <span className="text-2xl flex-shrink-0" aria-hidden="true">{b.icon}</span>
-              <div>
-                <div className="text-xs sm:text-sm font-bold leading-tight" style={{ color: "#FCFAF7" }}>{b.title}</div>
-                <div className="text-[10px] sm:text-xs leading-tight mt-1" style={{ color: "rgba(245,233,218,0.75)" }}>{b.sub}</div>
-              </div>
-            </div>
-          ))}
-        </div>
+    <section className="py-10 md:py-12 px-4 sm:px-6 lg:px-8" style={{ background: "var(--ragi)" }}>
+      <div className="max-w-5xl mx-auto">
+        <CleanLabelBadges tone="dark" />
+        <ul
+          className="mt-9 pt-6 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm"
+          style={{ borderTop: "1px solid rgba(239,230,210,0.16)", color: "rgba(239,230,210,0.78)" }}
+        >
+          {SERVICE_NOTES.map((n) => <li key={n}>{n}</li>)}
+        </ul>
       </div>
     </section>
   );
@@ -53,7 +47,7 @@ export function FeaturedProductsSection({ products }: { products: any[] }) {
             {t("home.featured")}
           </h2>
         </div>
-        <Link href="/shop" className="text-sm font-bold flex items-center gap-1.5 hover:underline" style={{ color: "var(--brand-brown)" }}>
+        <Link href="/shop" className="hit-44 text-sm font-bold flex items-center gap-1.5 hover:underline" style={{ color: "var(--brand-brown)" }}>
           {t("home.viewall")}
         </Link>
       </div>
@@ -66,19 +60,12 @@ export function FeaturedProductsSection({ products }: { products: any[] }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-          {products.flatMap((product, i) =>
-            product.pVariants && product.pVariants.length > 0
-              ? product.pVariants.map((v: ProductVariant) => (
-                  <ScrollReveal key={`${product._id}-${v._id || v.weight}`} className="h-full" threshold={0.05} style={{ transitionDelay: `${Math.min(i, 4) * 60}ms` }}>
-                    <ProductCard product={product} variant={v} />
-                  </ScrollReveal>
-                ))
-              : (
-                  <ScrollReveal key={product._id} className="h-full" threshold={0.05} style={{ transitionDelay: `${Math.min(i, 4) * 60}ms` }}>
-                    <ProductCard product={product} />
-                  </ScrollReveal>
-                )
-          )}
+          {/* One card per product; pack sizes are picked on the card. */}
+          {products.map((product, i) => (
+            <ScrollReveal key={product._id} className="h-full" threshold={0.05} style={{ transitionDelay: `${Math.min(i, 4) * 60}ms` }}>
+              <ProductCard product={product} />
+            </ScrollReveal>
+          ))}
         </div>
       )}
     </section>
@@ -135,7 +122,7 @@ export function CategoriesSection({ categories }: { categories: any[] }) {
                 </h3>
                 <p className="text-xs leading-relaxed line-clamp-2" style={{ color: "var(--text-muted)" }}>{cat.cDescription}</p>
               </div>
-              <span className="text-xs font-bold mt-auto pt-2 flex items-center gap-1" style={{ color: "var(--brand-brown)" }}>Explore Collection →</span>
+              <span className="text-sm font-semibold mt-auto pt-2" style={{ color: "var(--brand-brown)" }}>Explore collection</span>
             </Link>
           ))}
         </div>
@@ -207,74 +194,155 @@ const BRAND_STORY_BEATS = [
   },
   {
     index: "03",
-    title: "From Our Kitchen to Yours",
+    title: "Handmade in Small Batches",
     body: "Traditional recipes, generational wisdom — from our Nutrimix Superfood Health Mix and Bananthi Maddu to Pure Honey and Seeds Power Pack, each product is handmade with love, care, authenticity and purity.",
   },
 ];
 
 export function BrandStorySection() {
   return (
-    <section
+    <ScrollChoreography
+      as="section"
       id="brand-story"
-      className="py-24 md:py-32 px-4 sm:px-6 lg:px-8 relative overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #5D310E 0%, #3D1E08 100%)" }}
+      className="py-24 md:py-32 px-4 sm:px-6 lg:px-8"
+      style={{ background: "var(--ragi)" }}
     >
-      <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #C28B36 0%, transparent 70%)" }} />
-
-      <div className="max-w-5xl mx-auto relative z-10">
-        <ScrollReveal>
-          <span className="section-label" style={{ color: "#D9AE7A" }}>Why Roshini&rsquo;s?</span>
+      <div className="max-w-5xl mx-auto">
+        <div data-reveal-group>
+          <span data-reveal className="section-label" style={{ color: "var(--turmeric)" }}>Our story</span>
           <h2
-            className="display-heading mt-3 mb-8"
-            style={{ color: "#FFFFFF", fontSize: "clamp(2.25rem, 4vw + 1rem, 4rem)" }}
+            data-reveal
+            className="display-heading mt-2 mb-8 max-w-3xl"
+            style={{ color: "var(--parchment)", fontSize: "clamp(2.25rem, 4vw + 1rem, 4rem)" }}
           >
-            Wholesome food.
-            <br />
-            Made with intention.
+            From our home kitchen in Karnataka to yours
           </h2>
-          <p className="text-base sm:text-lg leading-relaxed max-w-2xl" style={{ color: "#F3E8DC" }}>
-            Roshini&rsquo;s Home Products is a women-led, family-run wellness brand dedicated to creating natural, preservative-free food inspired by India&rsquo;s everyday traditions — not a lab-formulated health product.
+          <p data-reveal className="text-lg sm:text-xl leading-relaxed max-w-2xl" style={{ color: "rgba(239,230,210,0.85)" }}>
+            Roshini&rsquo;s Home Products is a women-led, family-run kitchen making natural, preservative-free food from India&rsquo;s everyday traditions, not lab-formulated health products.
           </p>
-        </ScrollReveal>
+        </div>
 
-        <div className="mt-16 md:mt-20 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
+        <ol data-reveal-group className="mt-16 md:mt-20 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
           {BRAND_STORY_BEATS.map((beat) => (
-            <ScrollReveal
+            <li
               key={beat.index}
+              data-reveal
               className="pt-6"
-              style={{ borderTop: "1px solid rgba(255,255,255,0.15)" }}
-              as="div"
+              style={{ borderTop: "1px solid rgba(239,230,210,0.18)" }}
             >
-              <span className="block text-sm font-mono mb-3" style={{ color: "#C28B36" }}>
+              <span className="block font-serif text-2xl mb-3 tabular" style={{ color: "var(--turmeric)" }} aria-hidden="true">
                 {beat.index}
               </span>
-              <h3
-                className="text-xl md:text-2xl font-bold mb-3"
-                style={{ fontFamily: "var(--font-serif)", color: "#FFFFFF" }}
-              >
+              <h3 className="text-xl md:text-2xl mb-3" style={{ color: "var(--parchment)" }}>
                 {beat.title}
               </h3>
-              <p className="text-sm sm:text-base leading-relaxed" style={{ color: "#DCC8AE" }}>
+              <p className="text-base leading-relaxed" style={{ color: "rgba(239,230,210,0.78)" }}>
                 {beat.body}
               </p>
-            </ScrollReveal>
+            </li>
           ))}
-        </div>
+        </ol>
 
         <div className="mt-16 md:mt-20">
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2.5 px-8 py-3.5 text-sm font-bold tracking-wide rounded-xl transition-all shadow-lg hover:-translate-y-1 hover:shadow-2xl cursor-pointer"
-            style={{ background: "#C28B36", color: "#FFFFFF", boxShadow: "0 10px 25px rgba(61, 30, 8, 0.4)" }}
+            className="inline-flex items-center px-8 py-3.5 text-base font-semibold rounded-xl transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
+            style={{ background: "var(--turmeric)", color: "var(--ragi)" }}
           >
-            Explore Our Products
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
+            Explore our products
           </Link>
         </div>
       </div>
-    </section>
+    </ScrollChoreography>
+  );
+}
+
+export function MixComparisonSection({ products }: { products: Pick<Product, "_id" | "pName" | "slug">[] }) {
+  const mixes = COMPARED_MIXES.map((k) => MIXES.find((m) => m.key === k)!);
+  const href = (re: RegExp) => {
+    const p = products.find((x) => re.test(x.pName));
+    return p ? `/product/${p.slug || p._id}` : null;
+  };
+  const rows: { label: string; value: (m: (typeof mixes)[number]) => React.ReactNode }[] = [
+    { label: "Taste", value: (m) => m.taste },
+    { label: "Key superfoods", value: (m) => m.starIngredients },
+    { label: "Ideal age / goal", value: (m) => m.idealFor },
+    { label: "Added sugar", value: () => "None" },
+    { label: "Allergens", value: (m) => m.allergens ?? "Check the pack label" },
+  ];
+
+  return (
+    <ScrollChoreography as="section" className="py-20 md:py-28 px-4 sm:px-6 lg:px-8" style={{ background: "var(--parchment)" }}>
+      <div className="max-w-6xl mx-auto">
+        <div data-reveal-group className="max-w-2xl">
+          <span data-reveal className="section-label">Choosing a mix</span>
+          <h2 data-reveal className="mt-1" style={{ fontSize: "clamp(2rem, 2.5vw + 1.25rem, 3.25rem)", color: "var(--ragi)" }}>
+            Which mix is right for you?
+          </h2>
+        </div>
+
+        {/* Wide screens: one comparison table. */}
+        <table data-reveal-group className="hidden md:table mt-12 w-full table-fixed border-collapse text-left">
+          <thead>
+            <tr>
+              <th className="w-[18%]" scope="col"><span className="sr-only">Compare</span></th>
+              {mixes.map((m) => {
+                const link = href(m.match);
+                return (
+                  <th key={m.key} data-reveal scope="col" className="pb-5 pr-6 align-bottom font-normal">
+                    <span className="block font-serif text-2xl" style={{ color: "var(--ragi)" }}>{m.name}</span>
+                    {link ? (
+                      <Link href={link} className="mt-1 inline-block text-sm font-semibold link-underline" style={{ color: "var(--curry-leaf)" }}>
+                        Shop {m.name}
+                      </Link>
+                    ) : (
+                      <span className="mt-1 inline-block text-sm" style={{ color: "var(--text-muted)" }}>Coming to the shop soon</span>
+                    )}
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.label} data-reveal style={{ borderTop: "1px solid var(--border)" }}>
+                <th scope="row" className="py-5 pr-6 align-top text-sm font-semibold" style={{ color: "var(--text-muted)" }}>{r.label}</th>
+                {mixes.map((m) => (
+                  <td key={m.key} className="py-5 pr-6 align-top text-base leading-relaxed" style={{ color: "var(--text)" }}>{r.value(m)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {/* Phones: one block per mix, so nothing scrolls sideways. */}
+        <div data-reveal-group className="md:hidden mt-10 space-y-10">
+          {mixes.map((m) => {
+            const link = href(m.match);
+            return (
+              <div key={m.key} data-reveal className="pt-5" style={{ borderTop: "1px solid var(--border)" }}>
+                <h3 className="font-serif text-2xl" style={{ color: "var(--ragi)" }}>{m.name}</h3>
+                <dl className="mt-3 space-y-2.5">
+                  {rows.map((r) => (
+                    <div key={r.label}>
+                      <dt className="text-sm font-semibold" style={{ color: "var(--text-muted)" }}>{r.label}</dt>
+                      <dd className="text-base leading-relaxed" style={{ color: "var(--text)" }}>{r.value(m)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {link ? (
+                  <Link href={link} className="mt-3 inline-block text-base font-semibold link-underline" style={{ color: "var(--curry-leaf)" }}>
+                    Shop {m.name}
+                  </Link>
+                ) : (
+                  <p className="mt-3 text-sm" style={{ color: "var(--text-muted)" }}>Coming to the shop soon</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </ScrollChoreography>
   );
 }
 
@@ -283,12 +351,12 @@ export function AchievementsSection({ achievements }: { achievements: any[] }) {
   const stats = achievements.filter(a => a.type === "Statistic");
 
   return (
-    <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--bg)" }}>
+    <ScrollChoreography as="section" className="py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--bg)" }}>
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12 md:mb-16">
-          <span className="section-label" style={{ color: "var(--brand-brown)" }}>National Acclaim</span>
+          <span className="section-label">National acclaim</span>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mt-2 leading-tight" style={{ fontFamily: "var(--font-serif, 'Fraunces', Georgia, serif)", color: "var(--brand-brown)" }}>
-            🏆 Award-Winning Nutrition<br />Trusted by Families Across India
+            Award-winning nutrition, trusted by families across India
           </h2>
           <p className="mt-4 max-w-2xl mx-auto text-sm md:text-base leading-relaxed" style={{ color: "var(--text-muted)" }}>
             Roshini's NutriMix combines traditional wisdom with modern nutrition, earning national recognition and the trust of health-conscious families across India.
@@ -296,11 +364,12 @@ export function AchievementsSection({ achievements }: { achievements: any[] }) {
         </div>
 
         {awards.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 mb-16">
+          <div data-reveal-group className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 mb-16">
             {awards.map((award) => (
-              <div 
-                key={award._id} 
-                className="p-6 sm:p-8 flex flex-col items-center text-center transition-all hover:-translate-y-1 gap-2"
+              <div
+                key={award._id}
+                data-reveal
+                className="p-6 sm:p-8 flex flex-col items-center text-center gap-2"
                 style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", boxShadow: "var(--shadow-sm)" }}
               >
                 <div className="text-4xl mb-3">{award.icon}</div>
@@ -317,15 +386,15 @@ export function AchievementsSection({ achievements }: { achievements: any[] }) {
         )}
 
         {stats.length > 0 && (
-          <div className="py-12 px-6 mb-16" style={{ background: "linear-gradient(135deg, var(--brand-brown) 0%, var(--brand-brown-light) 100%)", borderRadius: "var(--radius-xl)", boxShadow: "var(--shadow-lg)" }}>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8" style={{ borderColor: "rgba(246, 238, 225, 0.2)" }}>
+          <div className="py-12 px-6 mb-16" style={{ background: "var(--ragi)", borderRadius: "var(--radius-xl)" }}>
+            <div data-reveal-group className="grid grid-cols-2 md:grid-cols-4 gap-8">
               {stats.map((stat) => (
-                <div key={stat._id} className="text-center px-4 flex flex-col items-center gap-1">
+                <div key={stat._id} data-reveal className="text-center px-4 flex flex-col items-center gap-1">
                   <span className="text-3xl mb-2">{stat.icon}</span>
-                  <div className="text-3xl md:text-4xl lg:text-5xl font-bold mb-1" style={{ fontFamily: "var(--font-serif, 'Fraunces', Georgia, serif)", color: "var(--on-brand)" }}>
-                    {stat.value || stat.title}
+                  <div className="tabular text-3xl md:text-4xl lg:text-5xl mb-1 font-serif" style={{ color: "var(--turmeric)" }}>
+                    <span data-count>{stat.value || stat.title}</span>
                   </div>
-                  <div className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--brand-cream-dark)" }}>
+                  <div className="text-sm font-medium" style={{ color: "rgba(239,230,210,0.85)" }}>
                     {stat.value ? stat.title : stat.subtitle}
                   </div>
                 </div>
@@ -347,7 +416,7 @@ export function AchievementsSection({ achievements }: { achievements: any[] }) {
           </p>
         </div>
       </div>
-    </section>
+    </ScrollChoreography>
   );
 }
 
@@ -381,7 +450,7 @@ export function TestimonialsSection() {
               </div>
               <p
                 className="text-lg md:text-xl leading-snug"
-                style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", color: "var(--text)" }}
+                style={{ fontFamily: "var(--font-serif)", color: "var(--text)" }}
               >
                 &ldquo;{t.text}&rdquo;
               </p>

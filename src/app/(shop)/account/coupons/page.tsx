@@ -29,7 +29,7 @@ export default function CouponsPage() {
 
   return (
     <div className="bg-white p-6 md:p-8 rounded-2xl border" style={{ borderColor: "#E8D5BC" }}>
-      <h2 className="text-2xl font-bold text-[#6B3E26] mb-2" style={{ fontFamily: "'Merriweather', serif" }}>
+      <h2 className="text-2xl font-bold text-[#6B3E26] mb-2" style={{ fontFamily: "var(--font-serif)" }}>
         Coupons & Rewards 🎟️
       </h2>
       <p className="text-gray-500 text-xs mb-6">Manage your promo codes, view loyalty rewards, and check your points balance.</p>

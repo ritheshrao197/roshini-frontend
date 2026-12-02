@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Product, ProductVariant } from "@/lib/api";
 import AddToCartButton from "./AddToCartButton";
+import { packOptions } from "@/lib/packSize";
+import AnimatedPrice from "@/components/common/AnimatedPrice";
 import { useLanguage } from "@/lib/LanguageContext";
 
 const inrFormatter = new Intl.NumberFormat("en-IN", {
@@ -41,6 +43,8 @@ export default function ProductInteractiveDetails({ product }: ProductInteractiv
   }, []);
 
   const price = selectedVariant ? selectedVariant.price : product.pPrice;
+  const packs = hasVariants ? packOptions(variants) : [];
+  const selectedPack = packs.find((p) => p.variant === selectedVariant);
   const comparePrice = selectedVariant 
     ? selectedVariant.comparePrice 
     : product.comparePrice;
@@ -67,7 +71,7 @@ export default function ProductInteractiveDetails({ product }: ProductInteractiv
       <div className="flex items-center gap-2">
         <Link
           href={`/shop?category=${typeof product.pCategory === "object" ? product.pCategory._id : product.pCategory}`}
-          className="text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full hover:opacity-80 transition-opacity"
+          className="hit-44 text-xs font-semibold px-3 py-1 rounded-full hover:opacity-80 transition-opacity"
           style={{ background: "#F5E9DA", color: "#6B3E26", border: "1px solid #E8D5BC" }}
         >
           {typeof product.pCategory === "object" ? product.pCategory.cName : "Homemade"}
@@ -84,7 +88,7 @@ export default function ProductInteractiveDetails({ product }: ProductInteractiv
       </div>
 
       {/* Name */}
-      <h1 className="text-3xl md:text-4xl font-bold leading-tight" style={{ fontFamily: "'Merriweather', serif", color: "#6B3E26" }}>
+      <h1 className="text-3xl md:text-4xl font-bold leading-tight" style={{ fontFamily: "var(--font-serif)", color: "#6B3E26" }}>
         {product.pName}
       </h1>
 
@@ -100,9 +104,7 @@ export default function ProductInteractiveDetails({ product }: ProductInteractiv
 
       {/* Dynamic Price Display */}
       <div className="flex items-baseline gap-3 pt-1">
-        <span className="text-4xl font-bold" style={{ fontFamily: "'Merriweather', serif", color: "#6B3E26" }}>
-          {inrFormatter.format(price)}
-        </span>
+        <AnimatedPrice value={price} className="text-4xl font-semibold" />
         {comparePrice && comparePrice > price && (
           <span className="text-lg line-through" style={{ color: "#B0886A" }}>
             {inrFormatter.format(comparePrice)}
@@ -115,6 +117,13 @@ export default function ProductInteractiveDetails({ product }: ProductInteractiv
         )}
       </div>
 
+      {selectedPack?.per100g != null && (
+        <p className="-mt-3 text-sm tabular" style={{ color: "var(--text-muted)" }}>
+          ₹{selectedPack.per100g.toFixed(1)} per 100g
+          {selectedPack.save > 0 && <span className="ml-2 font-semibold" style={{ color: "var(--curry-leaf)" }}>Save ₹{selectedPack.save} vs smaller packs</span>}
+        </p>
+      )}
+
       {/* Description */}
       <p className="text-sm leading-relaxed" style={{ color: "#7A5C45" }}>
         {product.pDescription}
@@ -126,21 +135,34 @@ export default function ProductInteractiveDetails({ product }: ProductInteractiv
           <span className="text-xs font-bold text-[#7A5C45] uppercase tracking-wider block">
             {t("product.selectsize")}
           </span>
-          <div className="flex flex-wrap gap-2">
-            {variants.map((v) => {
+          <div role="radiogroup" aria-label={t("product.selectsize")} className="flex flex-wrap gap-2.5">
+            {packs.map(({ variant: v, save }) => {
               const isSelected = selectedVariant?._id === v._id || selectedVariant?.weight === v.weight;
               return (
                 <button
                   key={v._id || v.weight}
                   type="button"
+                  role="radio"
+                  aria-checked={isSelected}
                   onClick={() => setSelectedVariant(v)}
-                  className={`px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-[#6B3E26] text-[#F5E9DA] border-[#6B3E26]"
-                      : "bg-white text-[#6B3E26] border-[#E8D5BC] hover:bg-[#FDF6EC]"
-                  }`}
+                  className="relative h-auto min-h-12 flex-col items-start overflow-visible whitespace-normal rounded-xl px-4 py-2 text-left cursor-pointer"
+                  style={{
+                    letterSpacing: 0,
+                    background: isSelected ? "var(--ragi)" : "var(--flour)",
+                    color: isSelected ? "var(--flour)" : "var(--ragi)",
+                    border: `1.5px solid ${isSelected ? "var(--ragi)" : "var(--border)"}`,
+                    transition: "background-color .2s, color .2s, border-color .2s",
+                  }}
                 >
-                  {v.weight} {v.quantity === 0 ? `(${t("product.outofstock")})` : `- ₹${v.price}`}
+                  <span className="block text-base font-semibold">{v.weight}</span>
+                  <span className="block text-sm font-normal tabular opacity-85">
+                    {v.quantity === 0 ? t("product.outofstock") : `₹${v.price}`}
+                  </span>
+                  {save > 0 && (
+                    <span className="absolute -top-2.5 -right-2 rounded-full px-2 text-xs font-bold leading-5" style={{ background: "var(--turmeric)", color: "var(--ragi)" }}>
+                      Save ₹{save}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -208,10 +230,10 @@ export default function ProductInteractiveDetails({ product }: ProductInteractiv
         }}
       >
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-bold truncate" style={{ color: "#6B3E26" }}>{product.pName}</div>
-          <div className="text-base font-bold" style={{ fontFamily: "'Merriweather', serif", color: "#6B3E26" }}>
-            {inrFormatter.format(price)}
+          <div className="text-sm font-semibold truncate" style={{ color: "var(--ragi)" }}>
+            {product.pName}{currentWeight ? ` · ${currentWeight}` : ""}
           </div>
+          <AnimatedPrice value={price} className="text-lg font-semibold" />
         </div>
         <div className="flex-shrink-0">
           <AddToCartButton

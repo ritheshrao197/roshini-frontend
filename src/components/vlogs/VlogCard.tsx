@@ -66,7 +66,7 @@ export default function VlogCard({ vlog }: VlogCardProps) {
         <Link href={`/blogs/${vlog.slug}`} className="block">
           <h3
             className="font-bold text-lg leading-snug group-hover:opacity-80 transition-opacity line-clamp-2"
-            style={{ fontFamily: "'Merriweather', serif", color: "#6B3E26" }}
+            style={{ fontFamily: "var(--font-serif)", color: "#6B3E26" }}
           >
             {vlog.title}
           </h3>

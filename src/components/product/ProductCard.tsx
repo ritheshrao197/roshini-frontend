@@ -3,14 +3,18 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
 import { Product, ProductVariant, BACKEND_URL } from "@/lib/api";
 import { getCart, addToCart, updateQuantity } from "@/lib/cart";
+import { openCartDrawer } from "@/lib/cartDrawer";
+import { packOptions } from "@/lib/packSize";
+import AnimatedPrice from "@/components/common/AnimatedPrice";
 
 interface ProductCardProps {
   product: Product;
-  /** Renders this card as one specific variant (own name suffix, price, stock,
-   *  cart identity) instead of the base product — used to list each variant
-   *  as its own card rather than collapsing them into one price range. */
+  /** Pins this card to one specific variant (own name suffix, price, stock,
+   *  cart identity). Without it, a product with variants gets a pack-size
+   *  selector on the card instead. */
   variant?: ProductVariant;
 }
 
@@ -20,10 +24,25 @@ const inrFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
-export default function ProductCard({ product, variant }: ProductCardProps) {
+// Tilt follows the pointer through a spring so it settles instead of snapping.
+const TILT_SPRING = { stiffness: 220, damping: 20, mass: 0.5 };
+const MAX_TILT = 6; // degrees
+const PRESS = { scale: 0.94 };
+const SWAP = { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 }, transition: { duration: 0.18 } };
+
+export default function ProductCard({ product, variant: fixedVariant }: ProductCardProps) {
+  const packs = !fixedVariant && product.pVariants?.length ? packOptions(product.pVariants) : [];
+  // Default to the admin's first-listed variant, as the product page does.
+  const [selectedWeight, setSelectedWeight] = useState(product.pVariants?.[0]?.weight);
+  const variant = fixedVariant ?? packs.find((p) => p.variant.weight === selectedWeight)?.variant ?? packs[0]?.variant;
+  const selectedPack = packs.find((p) => p.variant === variant);
   const [quantity, setQuantity] = useState(0);
   const [isWishlisted, setIsWishlisted] = useState(false);
-  const imageRef = useRef<HTMLDivElement>(null);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const canTiltRef = useRef(false);
+
+  const rotateX = useSpring(useMotionValue(0), TILT_SPRING);
+  const rotateY = useSpring(useMotionValue(0), TILT_SPRING);
 
   // A variant-card's cart identity matches the composite id already used by
   // ProductInteractiveDetails' AddToCartButton (`${productId}-${weight}`),
@@ -31,26 +50,24 @@ export default function ProductCard({ product, variant }: ProductCardProps) {
   // vice versa) resolve to the same cart line instead of two separate ones.
   const cartId = variant ? `${product._id}-${variant.weight}` : product._id;
 
-  const canTilt = () =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(pointer: fine)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
+    canTiltRef.current =
+      window.matchMedia("(pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, []);
 
-  const handleTiltMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = imageRef.current;
-    if (!el || !canTilt()) return;
-    const rect = el.getBoundingClientRect();
+  const handleTiltMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canTiltRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    const rotateY = (px - 0.5) * 12;
-    const rotateX = (0.5 - py) * 12;
-    el.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
+    rotateY.set((px - 0.5) * 2 * MAX_TILT);
+    rotateX.set((0.5 - py) * 2 * MAX_TILT);
   };
 
   const handleTiltLeave = () => {
-    if (imageRef.current) {
-      imageRef.current.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
-    }
+    rotateX.set(0);
+    rotateY.set(0);
   };
 
   const refreshCartQuantity = () => {
@@ -122,14 +139,94 @@ export default function ProductCard({ product, variant }: ProductCardProps) {
   const minVariantPrice = hasVariants ? Math.min(...variantPrices) : product.pPrice;
   const maxVariantPrice = hasVariants ? Math.max(...variantPrices) : product.pPrice;
 
+  const priceLabel = variant
+    ? inrFormatter.format(variant.price)
+    : hasVariants && minVariantPrice !== maxVariantPrice
+    ? `${inrFormatter.format(minVariantPrice)} - ${inrFormatter.format(maxVariantPrice)}`
+    : inrFormatter.format(hasVariants ? minVariantPrice : product.pPrice);
+
+  const addThisToCart = () => {
+    const pImage = product.pImages?.[0] || product.image?.secureUrl || product.images?.[0]?.secureUrl || "/images/product-placeholder.jpg";
+    if (variant) {
+      addToCart(cartId, variant.price, displayName, pImage, 1, product._id, variant._id || variant.weight, variant.weight);
+    } else {
+      addToCart(product._id, product.pPrice, product.pName, pImage);
+    }
+    openCartDrawer();
+  };
+
+  const stop = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const cartControl = isOutOfStock ? (
+    <span className="quantity-control flex items-center gap-1.5 px-3 py-2 text-sm font-semibold select-none">
+      Sold out
+    </span>
+  ) : (
+    <AnimatePresence mode="wait" initial={false}>
+      {quantity > 0 ? (
+        <motion.div key="qty" {...SWAP} className="quantity-control flex items-center overflow-hidden rounded-lg">
+          <motion.button
+            type="button"
+            whileTap={PRESS}
+            onClick={(e) => { stop(e); updateQuantity(cartId, quantity - 1); }}
+            aria-label={`Decrease quantity of ${displayName}`}
+            className="px-2.5 py-1.5 text-base font-bold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-brown)]"
+          >
+            −
+          </motion.button>
+          <span className="tabular px-2 text-sm font-bold min-w-[24px] text-center select-none overflow-hidden" aria-live="polite">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={quantity}
+                className="inline-block"
+                initial={{ y: 10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -10, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              >
+                {quantity}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+          <motion.button
+            type="button"
+            whileTap={PRESS}
+            onClick={(e) => { stop(e); updateQuantity(cartId, quantity + 1); }}
+            aria-label={`Increase quantity of ${displayName}`}
+            className="px-2.5 py-1.5 text-base font-bold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-brown)]"
+          >
+            +
+          </motion.button>
+        </motion.div>
+      ) : (
+        <motion.button
+          key="add"
+          {...SWAP}
+          type="button"
+          whileTap={PRESS}
+          onClick={(e) => { stop(e); addThisToCart(); }}
+          className="btn-primary btn-sm rounded-lg flex items-center gap-1.5 text-sm cursor-pointer"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          Add to cart
+        </motion.button>
+      )}
+    </AnimatePresence>
+  );
+
   return (
-    <div className="product-card card-interactive group relative flex h-full flex-col overflow-hidden transition-transform duration-300 hover:-translate-y-1">
-      {/* Image — tilts as a flat 2.5D plane toward the cursor */}
-      <div
-        ref={imageRef}
-        onMouseMove={handleTiltMove}
-        onMouseLeave={handleTiltLeave}
-        className="product-card-image relative overflow-hidden transition-transform duration-200 ease-out will-change-transform"
+    <div className="product-card card-interactive group relative flex h-full flex-col overflow-hidden" style={{ perspective: 900 }}>
+      {/* Image — tilts toward the pointer as a flat 2.5D plane */}
+      <motion.div
+        onPointerMove={handleTiltMove}
+        onPointerLeave={handleTiltLeave}
+        style={{ rotateX, rotateY }}
+        className="product-card-image relative overflow-hidden will-change-transform"
       >
         <Link
           href={`/product/${productSlug}`}
@@ -142,139 +239,223 @@ export default function ProductCard({ product, variant }: ProductCardProps) {
             alt=""
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         </Link>
 
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
           {Number(product.pOffer) > 0 && (
-            <span className="product-card-badge product-card-offer text-[10px] font-bold uppercase tracking-wider px-2.5 py-1">
-              {product.pOffer}% OFF
+            <span className="product-card-badge product-card-offer text-xs font-bold px-2.5 py-1">
+              {product.pOffer}% off
             </span>
           )}
           {isOutOfStock && (
-            <span className="product-card-badge product-card-stock text-[10px] font-bold uppercase tracking-wider px-2.5 py-1">
-              Sold Out
+            <span className="product-card-badge product-card-stock text-xs font-bold px-2.5 py-1">
+              Sold out
             </span>
           )}
         </div>
 
-        {/* Wishlist handler */}
         <button
           type="button"
           onClick={toggleWishlist}
-          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={isWishlisted ? `Remove ${displayName} from wishlist` : `Add ${displayName} to wishlist`}
           aria-pressed={isWishlisted}
-          className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity z-10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-full"
+          className="absolute top-3 right-3 z-10 cursor-pointer rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
-          <div className="product-wishlist w-8 h-8 flex items-center justify-center text-sm shadow-sm transition-transform hover:scale-110 active:scale-95">
-            {isWishlisted ? "❤️" : "🤍"}
-          </div>
+          <motion.span
+            whileTap={{ scale: 0.85 }}
+            className="product-wishlist w-9 h-9 flex items-center justify-center shadow-sm"
+          >
+            <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true"
+              fill={isWishlisted ? "var(--spice-red, #B3261E)" : "none"}
+              stroke={isWishlisted ? "var(--spice-red, #B3261E)" : "var(--ragi)"} strokeWidth={1.6} strokeLinejoin="round">
+              <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+            </svg>
+          </motion.span>
         </button>
-      </div>
+
+        {/* Quick view: revealed on hover for mouse users, always reachable by keyboard and touch. */}
+        <button
+          type="button"
+          onClick={(e) => { stop(e); setQuickViewOpen(true); }}
+          className="absolute inset-x-3 bottom-3 z-10 rounded-lg py-2 text-sm font-semibold backdrop-blur-sm transition-[opacity,transform] duration-200 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 motion-reduce:translate-y-0 cursor-pointer"
+          style={{ background: "color-mix(in srgb, var(--flour) 88%, transparent)", color: "var(--ragi)" }}
+        >
+          Quick view<span className="sr-only">: {displayName}</span>
+        </button>
+      </motion.div>
 
       {/* Details */}
       <div className="p-4 sm:p-5 flex flex-col flex-1 gap-2 sm:gap-2.5">
-        {/* Category */}
-        <span className="site-muted text-[10px] font-bold uppercase tracking-widest">
-          {categoryName}
-        </span>
+        <span className="site-muted text-sm">{categoryName}</span>
 
-        {/* Name */}
-        <Link href={`/product/${productSlug}`} className="block">
-          <h3 className="product-card-title font-bold text-base leading-snug group-hover:opacity-80 transition-opacity">
-            {displayName}
+        <Link href={`/product/${productSlug}`} className="hit-44 block">
+          <h3 className="product-card-title text-lg leading-snug group-hover:opacity-80 transition-opacity">
+            {/* The pack chips already name the size, so the title doesn't repeat it. */}
+            {packs.length > 1 ? product.pName : displayName}
           </h3>
         </Link>
 
-        {/* Description */}
-        <p className="site-muted text-xs leading-relaxed line-clamp-2 flex-1 my-0.5">
+        <p className="site-muted text-sm leading-relaxed line-clamp-2 flex-1 my-0.5">
           {product.pDescription}
         </p>
 
-        {/* Badges row */}
-        <div className="flex gap-2 flex-wrap my-1">
-          {["No Sugar", "Homemade"].map((b) => (
-            <span key={b} className="product-chip text-[9.5px] font-semibold uppercase tracking-wider px-2.5 py-0.5">
-              {b}
-            </span>
-          ))}
-        </div>
+        {packs.length > 1 ? (
+          <div role="radiogroup" aria-label="Pack size" className="flex flex-wrap gap-2 my-1">
+            {packs.map((p) => {
+              const on = p.variant === variant;
+              return (
+                <motion.button
+                  key={p.variant._id || p.variant.weight}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  whileTap={PRESS}
+                  onClick={(e) => { stop(e); setSelectedWeight(p.variant.weight); }}
+                  className="relative h-11 min-h-11 overflow-visible rounded-xl px-4 text-sm font-semibold cursor-pointer"
+                  style={{
+                    letterSpacing: 0,
+                    color: on ? "var(--flour)" : "var(--ragi)",
+                    background: on ? "var(--ragi)" : "transparent",
+                    border: `1.5px solid ${on ? "var(--ragi)" : "var(--border)"}`,
+                    transition: "background-color .2s, color .2s, border-color .2s",
+                  }}
+                >
+                  {p.variant.weight}
+                  {p.save > 0 && (
+                    <span className="absolute -top-2 -right-2 rounded-full px-1.5 text-[11px] font-bold leading-5" style={{ background: "var(--turmeric)", color: "var(--ragi)" }} aria-hidden="true">
+                      Save
+                    </span>
+                  )}
+                </motion.button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex gap-2 flex-wrap my-1">
+            {["No added sugar", "Homemade"].map((b) => (
+              <span key={b} className="product-chip text-xs font-medium px-2.5 py-0.5">
+                {b}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Price + CTA */}
         <div className="product-card-footer flex items-center justify-between gap-2 pt-3 mt-auto">
-          <div>
-            <span className="product-card-price text-xl font-bold">
-              {variant
-                ? inrFormatter.format(variant.price)
-                : hasVariants && minVariantPrice !== maxVariantPrice
-                ? `${inrFormatter.format(minVariantPrice)} - ${inrFormatter.format(maxVariantPrice)}`
-                : inrFormatter.format(hasVariants ? minVariantPrice : product.pPrice)}
-            </span>
+          <div className="min-w-0">
+            {variant ? (
+              <AnimatedPrice value={variant.price} className="product-card-price text-xl" />
+            ) : (
+              <span className="product-card-price text-xl">{priceLabel}</span>
+            )}
+            {selectedPack?.per100g != null && (
+              <span className="block text-xs tabular" style={{ color: "var(--text-muted)" }}>
+                ₹{selectedPack.per100g.toFixed(1)}/100g
+                {selectedPack.save > 0 && (
+                  <span className="ml-1.5 font-semibold" style={{ color: "var(--curry-leaf)" }}>Save ₹{selectedPack.save}</span>
+                )}
+              </span>
+            )}
             {!variant && !hasVariants && Number(product.pOffer) > 0 && (
-              <span className="site-muted text-xs line-through ml-2">
+              <span className="site-muted text-sm line-through ml-2 tabular">
                 {inrFormatter.format(Math.round(product.pPrice / (1 - Number(product.pOffer) / 100)))}
               </span>
             )}
           </div>
-          {isOutOfStock ? (
-            <span className="quantity-control flex items-center gap-1.5 px-3 py-2 text-xs font-semibold select-none">
-              Sold Out
-            </span>
-          ) : quantity > 0 ? (
-            <div className="quantity-control flex items-center overflow-hidden rounded-lg">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  updateQuantity(cartId, quantity - 1);
-                }}
-                aria-label="Decrease quantity"
-                className="px-2.5 py-1.5 text-sm font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-brown)]"
-              >
-                −
-              </button>
-              <span className="px-2 text-xs font-bold min-w-[20px] text-center select-none">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  updateQuantity(cartId, quantity + 1);
-                }}
-                aria-label="Increase quantity"
-                className="px-2.5 py-1.5 text-sm font-bold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-brown)]"
-              >
-                +
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const pImage = product.pImages?.[0] || product.image?.secureUrl || product.images?.[0]?.secureUrl || "/images/product-placeholder.jpg";
-                if (variant) {
-                  addToCart(cartId, variant.price, displayName, pImage, 1, product._id, variant._id || variant.weight, variant.weight);
-                } else {
-                  addToCart(product._id, product.pPrice, product.pName, pImage);
-                }
-              }}
-              className="btn-primary btn-sm rounded-lg flex items-center gap-1.5 text-xs cursor-pointer"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              Add
-            </button>
-          )}
+          {cartControl}
         </div>
       </div>
+
+      <QuickView
+        open={quickViewOpen}
+        onClose={() => setQuickViewOpen(false)}
+        imageUrl={imageUrl}
+        name={displayName}
+        price={priceLabel}
+        description={product.pDescription}
+        href={`/product/${productSlug}`}
+        cartControl={cartControl}
+      />
     </div>
+  );
+}
+
+function QuickView({
+  open,
+  onClose,
+  imageUrl,
+  name,
+  price,
+  description,
+  href,
+  cartControl,
+}: {
+  open: boolean;
+  onClose: () => void;
+  imageUrl: string;
+  name: string;
+  price: string;
+  description?: string;
+  href: string;
+  cartControl: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  // The native dialog gives us the top layer, focus trapping, Esc to close
+  // and focus return to the Quick view button for free.
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => { if (e.target === ref.current) onClose(); }}
+      aria-label={`Quick view: ${name}`}
+      className="m-auto w-[min(92vw,52rem)] max-h-[90dvh] rounded-2xl p-0 backdrop:bg-[rgba(58,34,22,0.55)] backdrop:backdrop-blur-[2px]"
+      style={{ background: "var(--flour)", color: "var(--text)" }}
+    >
+      {open && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 320, damping: 28 }}
+          className="grid grid-cols-1 sm:grid-cols-2"
+        >
+          <div className="relative aspect-square sm:aspect-auto sm:min-h-[22rem]" style={{ background: "var(--parchment)" }}>
+            <Image src={imageUrl} alt={name} fill sizes="(max-width: 640px) 92vw, 26rem" className="object-cover" />
+          </div>
+          <div className="flex flex-col gap-4 p-6 sm:p-8">
+            <h2 className="pr-10 text-2xl sm:text-3xl leading-tight" style={{ color: "var(--ragi)" }}>{name}</h2>
+            <p className="product-card-price text-2xl">{price}</p>
+            {description && <p className="text-base leading-relaxed line-clamp-6" style={{ color: "var(--text-muted)" }}>{description}</p>}
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
+              {cartControl}
+              <Link href={href} className="text-base font-semibold link-underline" style={{ color: "var(--ragi)" }}>
+                See full details
+              </Link>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close quick view"
+            className="absolute right-3 top-3 grid h-10 w-10 min-h-0 place-items-center rounded-full p-0 cursor-pointer"
+            style={{ background: "var(--flour)", color: "var(--ragi)" }}
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </motion.div>
+      )}
+    </dialog>
   );
 }

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { getCart, addToCart, updateQuantity } from "@/lib/cart";
+import { openCartDrawer } from "@/lib/cartDrawer";
 import { useLanguage } from "@/lib/LanguageContext";
 
 interface AddToCartButtonProps {
@@ -42,6 +43,7 @@ export default function AddToCartButton({
 
   const handleAdd = () => {
     addToCart(productId, price, pName, pImage, 1, dbProductId, variantId, variantName);
+    openCartDrawer();
   };
 
   if (disabled) {
