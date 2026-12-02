@@ -8,6 +8,7 @@ import type { Product } from "@/lib/api";
 import { COMPARED_MIXES, INGREDIENTS, MIXES } from "@/lib/productIngredients";
 import { productImageUrl } from "@/lib/productImage";
 import IngredientIcon from "@/components/home/IngredientIcon";
+import PaperEdge from "@/components/art/PaperEdge";
 
 const SWITCH = { type: "spring", stiffness: 300, damping: 32 } as const;
 const SWIPE_PX = 60;
@@ -43,7 +44,8 @@ export default function MixSwitcher({ products }: { products: Product[] }) {
   };
 
   return (
-    <section id="find-your-mix" className="scroll-mt-24 py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--parchment)" }}>
+    <section id="find-your-mix" className="relative scroll-mt-24 py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--parchment)" }}>
+      <PaperEdge color="var(--parchment)" seed={37} />
       <div className="mx-auto max-w-6xl">
         <h2 style={{ color: "var(--ragi)", fontSize: "clamp(2rem, 2.5vw + 1.25rem, 3.25rem)" }}>Find your mix</h2>
         <p className="mt-2 text-lg" style={{ color: "var(--text-muted)" }} id="finder-q">Who is it for?</p>
@@ -103,16 +105,14 @@ export default function MixSwitcher({ products }: { products: Product[] }) {
                 style={{ color: ink }}
                 aria-live="polite"
               >
-                <div
-                  className="relative mx-auto aspect-[4/3] w-full max-w-sm overflow-hidden rounded-[1.5rem] md:aspect-square"
-                  style={{ background: image ? "var(--flour)" : `color-mix(in srgb, ${mix.palette!.accent} 16%, transparent)` }}
-                >
-                  {image ? (
-                    <Image src={image} alt={product?.pName ?? mix.name} fill sizes="(max-width: 768px) 90vw, 24rem" className="object-cover" draggable={false} />
-                  ) : (
-                    // Not in the catalog yet: show its key ingredients instead of a photo.
-                    <div className="grid h-full grid-cols-2 place-items-center p-8" style={{ color: mix.palette!.accent }}>
-                      {mix.highlights.slice(0, 4).map((id) => <IngredientIcon key={id} id={id} size={88} />)}
+                {/* The mix's botanical plate, with the real pack pinned over its corner. */}
+                <div className="relative mx-auto mb-4 w-full max-w-[19rem] md:mb-0 md:max-w-sm">
+                  <div className="relative aspect-square overflow-hidden rounded-[1.25rem]" style={{ boxShadow: `0 0 0 1.5px color-mix(in srgb, ${ink} 28%, transparent)` }}>
+                    <Image src={mix.art!} alt="" fill sizes="(max-width: 768px) 19rem, 24rem" className="object-cover" draggable={false} />
+                  </div>
+                  {image && (
+                    <div className="absolute -bottom-5 -right-3 aspect-square w-[38%] rotate-3 overflow-hidden rounded-lg border-[5px] shadow-lg" style={{ borderColor: "var(--flour)", background: "var(--flour)" }}>
+                      <Image src={image} alt={product?.pName ?? mix.name} fill sizes="10rem" className="object-cover" draggable={false} />
                     </div>
                   )}
                 </div>

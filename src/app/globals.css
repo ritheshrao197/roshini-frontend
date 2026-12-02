@@ -1915,9 +1915,9 @@ body::after {
   inset: 0;
   z-index: 2147483000;
   pointer-events: none;
-  opacity: 0.07;
+  opacity: 0.035;
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .13 0 0 0 0 .08 0 0 0 1.1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .13 0 0 0 0 .08 0 0 0 2.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 html.dark body::after,
 html[data-theme="dark"] body::after { display: none; }
@@ -1988,4 +1988,95 @@ dialog.cart-drawer::backdrop { backdrop-filter: blur(2px); }
   width: max(100%, 44px);
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Botanical artwork: five inks, one lighter set for dark panels.
+   ───────────────────────────────────────────────────────────── */
+.botanical-art { --ink-leaf: var(--curry-leaf); --ink-clay: #B4562B; --ink-cocoa: var(--ragi); --ink-gold: #A87A12; overflow: visible; }
+.botanical-art--dark { --ink-leaf: #A9BF8E; --ink-clay: #DE9268; --ink-cocoa: #CDB08C; --ink-gold: var(--turmeric); }
+
+/* pathLength dashes are measured in user units, so a self-drawing icon
+   cannot use the non-scaling stroke .line-art relies on. */
+.line-art-draw .line-art { vector-effect: none; stroke-width: var(--ink-w); }
+
+.paper-edge {
+  --paper-fibre: #FFFCF4;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: clamp(22px, 2.8vw, 40px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.paper-edge--below { bottom: auto; top: calc(100% - 1px); transform: rotate(180deg); }
+
+/* Hero: a painted sheet behind the copy on wide screens, a plate under it on phones. */
+.clarity-hero { display: flex; flex-direction: column; z-index: 2; }
+.clarity-hero > picture { order: 2; display: block; margin: 0 -1rem; }
+.clarity-hero-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 0.86;
+  object-fit: cover;
+  object-position: 60% 40%;
+  mask-image: linear-gradient(to bottom, transparent, #000 14%);
+}
+@media (min-width: 1024px) {
+  .clarity-hero > picture { position: absolute; inset: 0; margin: 0; overflow: hidden; }
+  .clarity-hero-art { height: 100%; aspect-ratio: auto; object-position: 100% 55%; mask-image: none; }
+  .clarity-hero-copy { width: 100%; min-height: min(46rem, 50vw); }
+}
+
+/* Product card: an archival specimen label. */
+.product-card { border-radius: 6px; }
+.product-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--ragi) 22%, transparent);
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 2;
+}
+.product-card-wash { position: absolute; inset: -14px; }
+.product-card-plate {
+  position: absolute;
+  inset: 11% 13% 20%;
+  overflow: hidden;
+  border: 5px solid var(--flour);
+  background: var(--flour);
+  box-shadow: 0 10px 22px -8px rgb(58 34 22 / .38), 0 1px 3px rgb(58 34 22 / .2);
+}
+.product-card-stamps { position: absolute; left: 14px; bottom: 12px; display: flex; pointer-events: none; }
+.product-card-stamps li {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--flour);
+  color: var(--curry-leaf);
+  border: 1.5px solid currentColor;
+  box-shadow: inset 0 0 0 2.5px var(--flour), inset 0 0 0 3.5px color-mix(in srgb, currentColor 45%, transparent);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+  rotate: -9deg;
+}
+.product-card-stamps li + li { margin: 14px 0 0 -10px; color: #9A4520; rotate: 7deg; }
+
+/* These sections are printed on parchment in both themes, so their text and
+   rules keep the light theme's inks when a customer turns dark mode on. */
+:is(html.dark, html[data-theme="dark"]) :is(.clarity-hero, #find-your-mix, #ingredients, #compare-mixes, .cart-drawer) {
+  --text: #3E2E22;
+  --text-muted: #6A5644;
+  --border: #DACCB0;
+  --border-light: #E9DFCB;
+  color: var(--text);
 }

@@ -3,12 +3,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { Product, ProductVariant, BACKEND_URL } from "@/lib/api";
 import { getCart, addToCart, updateQuantity } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/cartDrawer";
 import { packOptions } from "@/lib/packSize";
 import AnimatedPrice from "@/components/common/AnimatedPrice";
+import BotanicalArt, { type Specimen } from "@/components/art/BotanicalArt";
+import { MIXES } from "@/lib/productIngredients";
 
 interface ProductCardProps {
   product: Product;
@@ -30,6 +32,19 @@ const MAX_TILT = 6; // degrees
 const PRESS = { scale: 0.94 };
 const SWAP = { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -6 }, transition: { duration: 0.18 } };
 
+/** Two soft pools of colour, like watercolour bleeding into paper. */
+const washBackground = (c: string) =>
+  `radial-gradient(60% 46% at 72% 24%, color-mix(in srgb, ${c} 34%, transparent), transparent 72%), ` +
+  `radial-gradient(52% 40% at 20% 70%, color-mix(in srgb, ${c} 24%, transparent), transparent 74%), var(--parchment-light)`;
+
+/** Which specimen is sketched behind the pack. */
+const SPECIMEN_FOR: [RegExp, Specimen][] = [
+  [/choco|cocoa/i, "cocoa"],
+  [/sprouted/i, "sprout"],
+  [/turmeric|haldi|spice|masala/i, "turmeric"],
+  [/ragi|nutri|millet|malt/i, "ragi"],
+];
+
 export default function ProductCard({ product, variant: fixedVariant }: ProductCardProps) {
   const packs = !fixedVariant && product.pVariants?.length ? packOptions(product.pVariants) : [];
   // Default to the admin's first-listed variant, as the product page does.
@@ -43,6 +58,11 @@ export default function ProductCard({ product, variant: fixedVariant }: ProductC
 
   const rotateX = useSpring(useMotionValue(0), TILT_SPRING);
   const rotateY = useSpring(useMotionValue(0), TILT_SPRING);
+  // Depth: the sketch drifts against the pointer, the stamps lean toward it.
+  const washX = useTransform(rotateY, (v) => v * -1.6);
+  const washY = useTransform(rotateX, (v) => v * 1.6);
+  const stampX = useTransform(rotateY, (v) => v * 1.5);
+  const stampY = useTransform(rotateX, (v) => v * -1.5);
 
   // A variant-card's cart identity matches the composite id already used by
   // ProductInteractiveDetails' AddToCartButton (`${productId}-${weight}`),
@@ -126,6 +146,10 @@ export default function ProductCard({ product, variant: fixedVariant }: ProductC
     typeof product.pCategory === "object"
       ? product.pCategory.cName
       : "Homemade";
+
+  const specimen = SPECIMEN_FOR.find(([re]) => re.test(product.pName))?.[1] ?? "amla";
+  const washColor = MIXES.find((m) => m.match.test(product.pName))?.palette?.accent ?? "var(--terracotta)";
+  const stamps = ["Zero added sugar", /sprouted/i.test(product.pName) ? "Sprouted grain" : "100% natural"];
 
   const isOutOfStock = variant ? variant.quantity === 0 : product.pQuantity === 0;
 
@@ -234,6 +258,10 @@ export default function ProductCard({ product, variant: fixedVariant }: ProductC
           tabIndex={-1}
           className="block absolute inset-0"
         >
+          <motion.span style={{ x: washX, y: washY, background: washBackground(washColor) }} className="product-card-wash">
+            <BotanicalArt name={specimen} className="absolute -right-6 -top-3 h-[78%] w-auto" />
+          </motion.span>
+          <span className="product-card-plate">
           <Image
             src={imageUrl}
             alt=""
@@ -241,7 +269,12 @@ export default function ProductCard({ product, variant: fixedVariant }: ProductC
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
+          </span>
         </Link>
+
+        <motion.ul style={{ x: stampX, y: stampY }} className="product-card-stamps" aria-label="Clean label">
+          {stamps.map((s) => <li key={s}>{s}</li>)}
+        </motion.ul>
 
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
@@ -280,7 +313,7 @@ export default function ProductCard({ product, variant: fixedVariant }: ProductC
         <button
           type="button"
           onClick={(e) => { stop(e); setQuickViewOpen(true); }}
-          className="absolute inset-x-3 bottom-3 z-10 rounded-lg py-2 text-sm font-semibold backdrop-blur-sm transition-[opacity,transform] duration-200 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 motion-reduce:translate-y-0 cursor-pointer"
+          className="absolute right-4 bottom-4 z-10 h-11 min-h-0 rounded-lg px-4 py-0 text-sm font-semibold backdrop-blur-sm transition-[opacity,transform] duration-200 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100 motion-reduce:translate-y-0 cursor-pointer"
           style={{ background: "color-mix(in srgb, var(--flour) 88%, transparent)", color: "var(--ragi)" }}
         >
           Quick view<span className="sr-only">: {displayName}</span>
@@ -298,7 +331,7 @@ export default function ProductCard({ product, variant: fixedVariant }: ProductC
           </h3>
         </Link>
 
-        <p className="site-muted text-sm leading-relaxed line-clamp-2 flex-1 my-0.5">
+        <p className="site-muted text-sm leading-relaxed line-clamp-2 my-0.5">
           {product.pDescription}
         </p>
 
@@ -333,15 +366,7 @@ export default function ProductCard({ product, variant: fixedVariant }: ProductC
               );
             })}
           </div>
-        ) : (
-          <div className="flex gap-2 flex-wrap my-1">
-            {["No added sugar", "Homemade"].map((b) => (
-              <span key={b} className="product-chip text-xs font-medium px-2.5 py-0.5">
-                {b}
-              </span>
-            ))}
-          </div>
-        )}
+        ) : null}
 
         {/* Price + CTA */}
         <div className="product-card-footer flex items-center justify-between gap-2 pt-3 mt-auto">

@@ -1,12 +1,29 @@
+"use client";
+
 import React from "react";
+import { motion, useReducedMotion } from "motion/react";
 import type { IngredientId } from "@/lib/productIngredients";
 
 /* Botanical line drawings, 48×48, stroked with currentColor via .line-art.
    Repeated parts (kernels, grains, petals) are generated so their spacing
    stays even. */
 
-const P = ({ d }: { d: string }) => <path className="line-art" d={d} />;
-const C = ({ x, y, r }: { x: number; y: number; r: number }) => <circle className="line-art" cx={x} cy={y} r={r} />;
+// Inside a drawing svg these pick up its hidden/shown state; elsewhere they
+// are plain, fully drawn strokes.
+const INK = {
+  hidden: { pathLength: 0, opacity: 0 },
+  shown: (still: boolean) => ({
+    pathLength: 1,
+    opacity: 1,
+    transition: still ? { duration: 0 } : { pathLength: { duration: 1.2, ease: "easeOut" as const }, opacity: { duration: 0.01 } },
+  }),
+};
+function P({ d }: { d: string }) {
+  return <motion.path className="line-art" d={d} variants={INK} custom={!!useReducedMotion()} />;
+}
+function C({ x, y, r }: { x: number; y: number; r: number }) {
+  return <motion.circle className="line-art" cx={x} cy={y} r={r} variants={INK} custom={!!useReducedMotion()} />;
+}
 
 function Ragi() {
   // Finger-millet head: five curled spikes, each beaded with grain.
@@ -155,11 +172,21 @@ const DRAWINGS: Record<IngredientId, () => React.JSX.Element> = {
   amla: Amla, jamun: Jamun, gudmar: Gudmar, flax: Flax, turmeric: Turmeric,
 };
 
-export default function IngredientIcon({ id, size = 64 }: { id: IngredientId; size?: number }) {
+/** `draw` makes the icon draw itself the first time it scrolls into view. */
+export default function IngredientIcon({ id, size = 64, draw = false }: { id: IngredientId; size?: number; draw?: boolean }) {
   const Drawing = DRAWINGS[id];
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <motion.svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      focusable="false"
+      className={draw ? "line-art-draw" : undefined}
+      style={draw ? ({ "--ink-w": +((1.4 * 48) / size).toFixed(2) } as React.CSSProperties) : undefined}
+      {...(draw && { initial: "hidden", whileInView: "shown", viewport: { once: true, amount: 0.5 } })}
+    >
       <Drawing />
-    </svg>
+    </motion.svg>
   );
 }

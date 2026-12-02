@@ -6,6 +6,8 @@ import { AnimatePresence, motion } from "motion/react";
 import type { Product } from "@/lib/api";
 import { INGREDIENTS, mixesContaining, type IngredientId } from "@/lib/productIngredients";
 import IngredientIcon from "@/components/home/IngredientIcon";
+import PaperEdge from "@/components/art/PaperEdge";
+import BotanicalArt from "@/components/art/BotanicalArt";
 
 const SPRING = { type: "spring", stiffness: 340, damping: 30 } as const;
 
@@ -24,8 +26,10 @@ export default function IngredientExplorer({ products }: { products: Product[] }
   };
 
   return (
-    <section id="ingredients" className="py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--parchment-light)" }}>
-      <div className="mx-auto max-w-7xl">
+    <section id="ingredients" className="relative py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--parchment-light)" }}>
+      <PaperEdge color="var(--parchment-light)" kind="wave" seed={47} />
+      <div className="relative mx-auto max-w-7xl">
+        <BotanicalArt name="amla" className="absolute -top-12 right-4 hidden h-48 w-auto lg:block" />
         <div className="max-w-2xl">
           <h2 style={{ fontSize: "clamp(2rem, 2.5vw + 1.25rem, 3.25rem)", color: "var(--ragi)" }}>What&rsquo;s inside</h2>
           <p className="mt-3 text-lg leading-relaxed" style={{ color: "var(--text-muted)" }} id="ing-q">
@@ -34,7 +38,7 @@ export default function IngredientExplorer({ products }: { products: Product[] }
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          <div role="radiogroup" aria-labelledby="ing-q" className="grid grid-cols-2 gap-2 sm:grid-cols-5 lg:col-span-7 lg:grid-cols-5">
+          <div role="radiogroup" aria-labelledby="ing-q" className="grid grid-cols-2 content-start gap-2 sm:grid-cols-5 lg:col-span-7 lg:gap-y-5">
             {INGREDIENTS.map((i) => {
               const on = i.id === selected;
               return (
@@ -44,7 +48,7 @@ export default function IngredientExplorer({ products }: { products: Product[] }
                   role="radio"
                   aria-checked={on}
                   onClick={() => setSelected(i.id)}
-                  className="relative flex h-auto min-h-[7.5rem] flex-col items-center justify-center gap-1 whitespace-normal rounded-2xl px-2 py-3 font-normal cursor-pointer"
+                  className="relative flex h-auto min-h-[7.5rem] flex-col items-center justify-center gap-1.5 overflow-visible whitespace-normal lg:min-h-[11rem] rounded-2xl px-2 py-3 font-normal cursor-pointer"
                   style={{ letterSpacing: 0, background: "transparent" }}
                 >
                   {on && (
@@ -62,7 +66,7 @@ export default function IngredientExplorer({ products }: { products: Product[] }
                     transition={SPRING}
                     style={{ color: on ? "var(--curry-leaf)" : "var(--text-muted)" }}
                   >
-                    <IngredientIcon id={i.id} size={52} />
+                    <IngredientIcon id={i.id} size={68} draw />
                   </motion.span>
                   <span className="relative font-serif text-base leading-tight" style={{ color: "var(--ragi)" }}>{i.name}</span>
                 </button>
@@ -82,7 +86,7 @@ export default function IngredientExplorer({ products }: { products: Product[] }
                 style={{ background: "var(--flour)" }}
               >
                 <div className="flex items-center gap-4">
-                  <span style={{ color: "var(--curry-leaf)" }}><IngredientIcon id={ing.id} size={72} /></span>
+                  <span style={{ color: "var(--curry-leaf)" }}><IngredientIcon id={ing.id} size={84} draw /></span>
                   <div>
                     <h3 className="text-3xl" style={{ color: "var(--ragi)" }}>{ing.name}</h3>
                     {ing.aka && <p className="text-base" style={{ color: "var(--text-muted)" }}>{ing.aka}</p>}

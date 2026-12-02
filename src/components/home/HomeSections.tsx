@@ -9,6 +9,8 @@ import ScrollReveal from "@/components/common/ScrollReveal";
 import { useLanguage } from "@/lib/LanguageContext";
 import ScrollChoreography from "@/components/common/ScrollChoreography";
 import CleanLabelBadges from "@/components/home/CleanLabelBadges";
+import PaperEdge from "@/components/art/PaperEdge";
+import BotanicalArt, { type Specimen } from "@/components/art/BotanicalArt";
 import { COMPARED_MIXES, MIXES } from "@/lib/productIngredients";
 
 // Service promises: kept, but as one quiet line under the clean-label seals
@@ -22,7 +24,8 @@ const SERVICE_NOTES = [
 
 export function TrustBadgesSection() {
   return (
-    <section className="py-10 md:py-12 px-4 sm:px-6 lg:px-8" style={{ background: "var(--ragi)" }}>
+    <section className="relative py-10 md:py-12 px-4 sm:px-6 lg:px-8" style={{ background: "var(--ragi)" }}>
+      <PaperEdge color="var(--ragi)" seed={11} />
       <div className="max-w-5xl mx-auto">
         <CleanLabelBadges tone="dark" />
         <ul
@@ -39,7 +42,9 @@ export function TrustBadgesSection() {
 export function FeaturedProductsSection({ products }: { products: any[] }) {
   const { t } = useLanguage();
   return (
-    <section id="featured" className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+    <section id="featured" className="relative py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--bg)" }}>
+      <PaperEdge color="var(--bg)" kind="wave" seed={23} />
+      <div className="max-w-7xl mx-auto w-full">
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 md:mb-14 gap-4">
         <div>
           <span className="section-label">{t("home.bestsellers")}</span>
@@ -68,6 +73,7 @@ export function FeaturedProductsSection({ products }: { products: any[] }) {
           ))}
         </div>
       )}
+      </div>
     </section>
   );
 }
@@ -97,7 +103,8 @@ function getCatEmoji(name: string) {
 export function CategoriesSection({ categories }: { categories: any[] }) {
   if (categories.length === 0) return null;
   return (
-    <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--brand-cream)" }}>
+    <section className="relative py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--brand-cream)" }}>
+      <PaperEdge color="var(--brand-cream)" seed={31} />
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-10 md:mb-14">
           <span className="section-label">Browse by Type</span>
@@ -132,7 +139,7 @@ export function CategoriesSection({ categories }: { categories: any[] }) {
 }
 
 const WHY_US = [
-  { icon: "🌾", title: "No Added Sugar", desc: "Naturally sweetened with dates, jaggery, and whole fruits.", color: "var(--color-sage)" },
+  { icon: "🌾", title: "No Added Sugar", desc: "Sweetness comes only from dates and whole fruits.", color: "var(--color-sage)" },
   { icon: "🧪", title: "Preservative Free", desc: "Crafted fresh in small batches with zero artificial preservatives.", color: "var(--color-terracotta)" },
   { icon: "🏡", title: "Homemade Quality", desc: "Every product is handcrafted with the same care as a home kitchen.", color: "var(--color-walnut)" },
   { icon: "📦", title: "Micro Batches", desc: "Small-run production ensures absolute freshness and integrity.", color: "var(--color-terracotta)" },
@@ -181,19 +188,19 @@ export function WhyUsSection() {
   );
 }
 
-const BRAND_STORY_BEATS = [
+const BRAND_STORY_BEATS: { art: Specimen; title: string; body: string }[] = [
   {
-    index: "01",
+    art: "amla",
     title: "Thoughtfully Selected",
     body: "Natural ingredients, sourced locally — millets, nuts, seeds and dry fruits chosen the way you'd choose them yourself at the market, not off a factory spec sheet.",
   },
   {
-    index: "02",
+    art: "cocoa",
     title: "Made for Everyday Life",
     body: "Home-kitchen quality, made for daily use by every age — a spoonful in milk, a bowl at breakfast, no special occasion required.",
   },
   {
-    index: "03",
+    art: "turmeric",
     title: "Handmade in Small Batches",
     body: "Traditional recipes, generational wisdom — from our Nutrimix Superfood Health Mix and Bananthi Maddu to Pure Honey and Seeds Power Pack, each product is handmade with love, care, authenticity and purity.",
   },
@@ -204,11 +211,13 @@ export function BrandStorySection() {
     <ScrollChoreography
       as="section"
       id="brand-story"
-      className="py-24 md:py-32 px-4 sm:px-6 lg:px-8"
+      className="relative py-24 md:py-32 px-4 sm:px-6 lg:px-8"
       style={{ background: "var(--ragi)" }}
     >
-      <div className="max-w-5xl mx-auto">
-        <div data-reveal-group>
+      <PaperEdge color="var(--ragi)" seed={43} />
+      <div className="relative max-w-5xl mx-auto">
+        <BotanicalArt name="ragi" tone="dark" className="mb-8 h-52 w-auto md:absolute md:-right-4 md:-top-12 md:mb-0 md:h-[27rem] lg:-right-20" />
+        <div data-reveal-group className="md:max-w-[62%]">
           <span data-reveal className="section-label" style={{ color: "var(--turmeric)" }}>Our story</span>
           <h2
             data-reveal
@@ -225,14 +234,11 @@ export function BrandStorySection() {
         <ol data-reveal-group className="mt-16 md:mt-20 grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
           {BRAND_STORY_BEATS.map((beat) => (
             <li
-              key={beat.index}
+              key={beat.title}
               data-reveal
-              className="pt-6"
-              style={{ borderTop: "1px solid rgba(239,230,210,0.18)" }}
+              className="flex flex-col"
             >
-              <span className="block font-serif text-2xl mb-3 tabular" style={{ color: "var(--turmeric)" }} aria-hidden="true">
-                {beat.index}
-              </span>
+              <BotanicalArt name={beat.art} tone="dark" className="mb-5 h-44 w-auto self-start" />
               <h3 className="text-xl md:text-2xl mb-3" style={{ color: "var(--parchment)" }}>
                 {beat.title}
               </h3>
@@ -272,7 +278,8 @@ export function MixComparisonSection({ products }: { products: Pick<Product, "_i
   ];
 
   return (
-    <ScrollChoreography as="section" className="py-20 md:py-28 px-4 sm:px-6 lg:px-8" style={{ background: "var(--parchment)" }}>
+    <ScrollChoreography as="section" id="compare-mixes" className="relative py-20 md:py-28 px-4 sm:px-6 lg:px-8" style={{ background: "var(--parchment)" }}>
+      <PaperEdge color="var(--parchment)" kind="wave" seed={59} />
       <div className="max-w-6xl mx-auto">
         <div data-reveal-group className="max-w-2xl">
           <span data-reveal className="section-label">Choosing a mix</span>
@@ -292,7 +299,7 @@ export function MixComparisonSection({ products }: { products: Pick<Product, "_i
                   <th key={m.key} data-reveal scope="col" className="pb-5 pr-6 align-bottom font-normal">
                     <span className="block font-serif text-2xl" style={{ color: "var(--ragi)" }}>{m.name}</span>
                     {link ? (
-                      <Link href={link} className="mt-1 inline-block text-sm font-semibold link-underline" style={{ color: "var(--curry-leaf)" }}>
+                      <Link href={link} className="mt-1 inline-block text-sm font-semibold hit-44 link-underline" style={{ color: "var(--curry-leaf)" }}>
                         Shop {m.name}
                       </Link>
                     ) : (
@@ -331,7 +338,7 @@ export function MixComparisonSection({ products }: { products: Pick<Product, "_i
                   ))}
                 </dl>
                 {link ? (
-                  <Link href={link} className="mt-3 inline-block text-base font-semibold link-underline" style={{ color: "var(--curry-leaf)" }}>
+                  <Link href={link} className="mt-3 inline-block text-base font-semibold hit-44 link-underline" style={{ color: "var(--curry-leaf)" }}>
                     Shop {m.name}
                   </Link>
                 ) : (
@@ -351,7 +358,8 @@ export function AchievementsSection({ achievements }: { achievements: any[] }) {
   const stats = achievements.filter(a => a.type === "Statistic");
 
   return (
-    <ScrollChoreography as="section" className="py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--bg)" }}>
+    <ScrollChoreography as="section" className="relative py-16 md:py-24 px-4 sm:px-6 lg:px-8" style={{ background: "var(--bg)" }}>
+      <PaperEdge color="var(--bg)" seed={67} />
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12 md:mb-16">
           <span className="section-label">National acclaim</span>

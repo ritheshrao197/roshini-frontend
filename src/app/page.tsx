@@ -48,7 +48,7 @@ export default async function HomePage() {
             // Fixed, three-second hero first; the admin-managed slides follow.
             return (
               <React.Fragment key={`hero-${index}`}>
-                <ClarityHero products={products} />
+                <ClarityHero />
                 {heroSliders?.length ? <HeroSlider sliders={heroSliders} products={products} /> : null}
               </React.Fragment>
             );

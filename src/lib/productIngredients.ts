@@ -77,6 +77,8 @@ export interface MixProfile {
   allergens?: string;
   /** Switcher card colours. ink is ≥7:1 on surface. */
   palette?: { surface: string; ink: string; accent: string };
+  /** Square botanical plate in /public/art. */
+  art?: string;
 }
 
 // Full Nutrimix recipe (owner, 2026-12-02), kept here for reference and so
@@ -105,6 +107,7 @@ export const MIXES: MixProfile[] = [
       "Five millets including ragi and kodo, almonds, pistachios, walnuts, chia, flax and pumpkin seeds",
     allergens: NUTRIMIX_ALLERGENS,
     palette: { surface: "#F1DDA2", ink: "#3A2216", accent: "#7E5A0B" },
+    art: "/art/nutrimix-art.webp",
   },
   {
     key: "chocobite",
@@ -120,6 +123,7 @@ export const MIXES: MixProfile[] = [
       "Everything in Nutrimix, including five millets, almonds, pistachios and walnuts, plus real cocoa",
     allergens: NUTRIMIX_ALLERGENS,
     palette: { surface: "#4A2618", ink: "#F6F0E2", accent: "#E2B54A" },
+    art: "/art/chocomix-art.webp",
   },
   {
     key: "glycomix",
@@ -135,6 +139,7 @@ export const MIXES: MixProfile[] = [
       "Kodo millet, jowar and barley with amla, jamun seed, gudmar, fenugreek and turmeric",
     allergens: "Contains almonds and sesame.",
     palette: { surface: "#DCE6CC", ink: "#1F331C", accent: "#3F6B3A" },
+    art: "/art/glycomix-art.webp",
   },
   {
     key: "sprouted-ragi",

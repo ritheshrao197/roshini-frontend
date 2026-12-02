@@ -1,9 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import type { Product } from "@/lib/api";
-import { productImageUrl } from "@/lib/productImage";
+import { getImageProps } from "next/image";
+import PaperEdge from "@/components/art/PaperEdge";
 import { CleanLabelSeal } from "@/components/home/CleanLabelBadges";
-import HeroProductStack, { type StackItem } from "@/components/home/HeroProductStack";
 
 const TRUST = [
   { icon: "fssai", label: "FSSAI licensed" },
@@ -17,19 +16,21 @@ const TRUST = [
  * readable in about three seconds and complete without scrolling on a
  * 390×844 phone. The admin-managed slider follows directly below.
  */
-export default function ClarityHero({ products }: { products: Product[] }) {
-  const find = (re: RegExp) => products.find((p) => re.test(p.pName));
-  const flagship = find(/nutrimix/i) ?? products[0];
-  const frontImage = productImageUrl(flagship);
-  const companions: StackItem[] = [find(/glyco/i), find(/sprouted ragi/i)]
-    .filter((p): p is Product => !!p && p._id !== flagship?._id)
-    .map((p) => ({ id: p._id, image: productImageUrl(p) }))
-    .filter((p): p is StackItem => !!p.image);
+export default function ClarityHero() {
+  // One <picture>, so phones never download the wide artwork.
+  const art = { alt: "", loading: "eager", fetchPriority: "high" } as const;
+  const { props: wide } = getImageProps({ ...art, src: "/art/hero-harvest.webp", width: 1920, height: 1080 });
+  const { props: small } = getImageProps({ ...art, src: "/art/hero-harvest-mobile.webp", width: 900, height: 858 });
 
   return (
-    <section className="clarity-hero relative overflow-hidden px-4 sm:px-6 lg:px-8" style={{ background: "var(--parchment)" }}>
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 py-8 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:py-20">
-        <div>
+    <section className="clarity-hero relative px-4 sm:px-6 lg:px-8" style={{ background: "var(--parchment)" }}>
+      <PaperEdge color="var(--parchment)" seed={5} below />
+      <picture>
+        <source media="(min-width: 1024px)" srcSet={wide.srcSet ?? wide.src} width={1920} height={1080} />
+        <img {...small} alt="" className="clarity-hero-art" />
+      </picture>
+      <div className="clarity-hero-copy relative mx-auto flex max-w-7xl items-center pt-8 sm:pt-14 lg:py-16">
+        <div className="lg:w-[44%]">
           <h1
             className="hero-reveal"
             style={{ color: "var(--ragi)", fontSize: "clamp(2.25rem, 3.6vw + 1rem, 4.25rem)", lineHeight: 1.04, animationDelay: ".04s" }}
@@ -68,22 +69,6 @@ export default function ClarityHero({ products }: { products: Product[] }) {
             ))}
           </ul>
         </div>
-
-        {flagship && frontImage && (
-          <div className="hero-reveal-product hidden justify-center lg:flex">
-            <HeroProductStack
-              front={{
-                id: flagship._id,
-                image: frontImage,
-                name: flagship.pName,
-                price: flagship.pVariants?.length ? Math.min(...flagship.pVariants.map((v) => v.price)) : flagship.pPrice,
-                pricePrefix: flagship.pVariants && flagship.pVariants.length > 1 ? "From" : undefined,
-                href: `/product/${flagship.slug || flagship._id}`,
-              }}
-              companions={companions}
-            />
-          </div>
-        )}
       </div>
     </section>
   );
